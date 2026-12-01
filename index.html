@@ -1,23 +1,360 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jerry690526 - Portfolio</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jerry | Research & Quantitative Analytics</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #222; }
-    h1 { border-bottom: 2px solid #eee; padding-bottom: 10px; }
-    a { color: #0969da; text-decoration: none; }
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --tag-bg: #e0f2fe;
+      --tag-text: #0369a1;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --tag-bg: #0c4a6e;
+      --tag-text: #bae6fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 5rem;
+    }
+
+    /* Header & Nav */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 3rem;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      color: var(--accent);
+    }
+
+    #theme-toggle {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      margin-bottom: 3.5rem;
+    }
+
+    .hero h1 {
+      font-size: 2.25rem;
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 660px;
+      margin-bottom: 1.5rem;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.55rem 1.1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface);
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    [data-theme="dark"] .btn-primary {
+      color: #0b1120;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 3.5rem;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: -0.01em;
+    }
+
+    /* Project Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card h3 a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .card h3 a:hover {
+      color: var(--accent);
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+    }
+
+    /* Publications / Timeline List */
+    .list-item {
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .list-title {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .list-meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
-  <h1>Jerry690526</h1>
-  <p>Research & Analytics Portfolio</p>
-  <h2>Featured Projects</h2>
-  <ul>
-    <li><a href="https://github.com/Jerry690526/Football-analytics">Football Analytics</a> – Event and tracking data analysis</li>
-    <li><a href="https://github.com/Jerry690526/Functional_hypergraphs">Functional Hypergraphs</a> – Higher-order interactions from time series data</li>
-    <li><a href="https://github.com/Jerry690526/Finance_projects">Finance Projects</a> – Time series modeling, optimization & Black-Scholes simulations</li>
-  </ul>
+  <div class="container">
+    <header>
+      <div class="brand">Jerry690526</div>
+      <nav>
+        <a href="#projects">Projects</a>
+        <a href="#research">Research</a>
+        <a href="#about">About</a>
+        <button id="theme-toggle" aria-label="Toggle Dark Mode">Dark Mode</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>Complex Systems, Sports Analytics &amp; Quantitative Modeling</h1>
+        <p>
+          PhD researcher exploring higher-order network interactions in time series data, spatial football tracking analytics, and stochastic financial simulations.
+        </p>
+        <div class="social-links">
+          <a href="https://github.com/Jerry690526" class="btn btn-primary" target="_blank">GitHub Profile</a>
+          <a href="#projects" class="btn">Explore Repositories</a>
+          <!-- Add your CV or Google Scholar link below -->
+          <!-- <a href="cv.pdf" class="btn">Download CV</a> -->
+        </div>
+      </section>
+
+      <section id="projects">
+        <h2>Featured Repositories</h2>
+        <div class="grid">
+          <article class="card">
+            <div>
+              <h3><a href="https://github.com/Jerry690526/Functional_hypergraphs" target="_blank">Functional Hypergraphs</a></h3>
+              <p>PhD research codebase for extracting higher-order (3-body) interactions from multivariate time series data.</p>
+            </div>
+            <div class="tags">
+              <span class="tag">Jupyter Notebook</span>
+              <span class="tag">Complex Systems</span>
+              <span class="tag">Time Series</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div>
+              <h3><a href="https://github.com/Jerry690526/Football-analytics" target="_blank">Football Analytics</a></h3>
+              <p>Tactical and spatial performance modeling built from football event and player tracking datasets.</p>
+            </div>
+            <div class="tags">
+              <span class="tag">Jupyter Notebook</span>
+              <span class="tag">Sports Analytics</span>
+              <span class="tag">Tracking Data</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div>
+              <h3><a href="https://github.com/Jerry690526/Finance_projects" target="_blank">Finance Projects</a></h3>
+              <p>Implementations of time series forecasting, portfolio optimization schemes, and Black-Scholes simulations.</p>
+            </div>
+            <div class="tags">
+              <span class="tag">Jupyter Notebook</span>
+              <span class="tag">Quant Finance</span>
+              <span class="tag">Stochastic Modeling</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="research">
+        <h2>Research &amp; Focus Areas</h2>
+        <div class="list-item">
+          <div class="list-title">Higher-Order Time Series Interactions</div>
+          <div class="list-meta">Inferring triadic and hypergraph dependencies beyond pairwise correlation networks.</div>
+        </div>
+        <div class="list-item">
+          <div class="list-title">Spatiotemporal Football Tracking</div>
+          <div class="list-meta">Pitch control, off-ball movement valuation, and passing network geometry.</div>
+        </div>
+        <div class="list-item">
+          <div class="list-title">Quantitative &amp; Numerical Methods</div>
+          <div class="list-meta">Monte Carlo option pricing, numerical optimization, and econometric modeling.</div>
+        </div>
+      </section>
+
+      <section id="about">
+        <h2>About</h2>
+        <p style="color: var(--muted);">
+          I work at the intersection of statistical physics, network science, and data-driven modeling. You can find my open-source notebooks and ongoing experiments on <a href="https://github.com/Jerry690526" style="color: var(--accent);">GitHub</a>.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      &copy; 2026 Jerry690526 &middot; Hosted on GitHub Pages
+    </footer>
+  </div>
+
+  <script>
+    const toggle = document.getElementById('theme-toggle');
+    const root = document.documentElement;
+    
+    toggle.addEventListener('click', () => {
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      toggle.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    });
+  </script>
 </body>
 </html>
