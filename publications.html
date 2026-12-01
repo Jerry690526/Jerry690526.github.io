@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jerry Jones David | Publications</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="site-title">Jerry's space</a>
+      <nav class="nav-links">
+        <a href="index.html">About</a>
+        <a href="index.html#cv">CV</a>
+        <a href="publications.html" class="active">Publications</a>
+        <a href="projects.html">Projects</a>
+        <button id="theme-btn" title="Toggle Dark/Light Theme">
+          <i class="fa-solid fa-sun"></i>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Container -->
+  <div class="page-wrapper">
+    
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <img src="avatar.jpg" alt="Jerry Jones David" class="avatar" onerror="this.src='https://github.com/Jerry690526.png'" />
+      <div class="author-name">Jerry Jones David</div>
+      <div class="author-pronouns">he/him</div>
+      <div class="author-bio">Complex Systems &amp; Network Science &mdash; inferring higher-order interactions and latent geometry from time series.</div>
+
+      <ul class="social-list">
+        <li><i class="fa-solid fa-location-dot"></i> Indore / Kerala, India</li>
+        <li><i class="fa-solid fa-building-columns"></i> IIT Indore</li>
+        <li><i class="fa-solid fa-envelope"></i> <a href="mailto:jerrydavid8@gmail.com">jerrydavid8@gmail.com</a></li>
+        <li><i class="fa-brands fa-github"></i> <a href="https://github.com/Jerry690526" target="_blank">GitHub (Jerry690526)</a></li>
+        <li><i class="fa-brands fa-linkedin"></i> <a href="https://www.linkedin.com/in/jerry-jones-david" target="_blank">LinkedIn</a></li>
+      </ul>
+    </aside>
+
+    <!-- Right Content -->
+    <main class="main-content">
+      <h1>Publications &amp; Presentations</h1>
+
+      <h2>Peer-Reviewed Journal Articles</h2>
+      <div class="item-block">
+        <div class="item-title">
+          <a href="https://doi.org/10.1016/j.chaos.2026.118953" target="_blank">Community detection in financial hypergraphs</a>
+        </div>
+        <div class="item-meta">David, Jerry Jones, et al. &middot; <em>Chaos, Solitons &amp; Fractals</em>, Vol. 212 (2026)</div>
+      </div>
+
+      <div class="item-block">
+        <div class="item-title">
+          <a href="https://doi.org/10.3390/e26100848" target="_blank">Functional Hypergraphs of Stock Markets</a>
+        </div>
+        <div class="item-meta">David, Jerry Jones, et al. &middot; <em>Entropy</em>, Vol. 26, No. 10, 848 (2024)</div>
+      </div>
+
+      <h2>Conference Presentations</h2>
+      <div class="item-block">
+        <div class="item-title">Community detection in financial hypergraphs</div>
+        <div class="item-meta">David, Jerry Jones, &amp; Jalan, S. &middot; <em>CNSD 2026 (International Conference on Nonlinear Dynamics)</em>, IISER TVM, India</div>
+      </div>
+
+      <div class="item-block">
+        <div class="item-title">Functional Hypergraphs of Stock Markets</div>
+        <div class="item-meta">David, Jerry Jones, &amp; Jalan, S. &middot; <em>NetSciX 2025 (International Conference on Network Science)</em>, Indore, India</div>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    const btn = document.getElementById('theme-btn');
+    const icon = btn.querySelector('i');
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      icon.className = 'fa-solid fa-moon';
+    }
+    btn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    });
+  </script>
+</body>
+</html>
