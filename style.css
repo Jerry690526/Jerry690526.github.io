@@ -329,3 +329,101 @@ body {
   .social-list { align-items: center; }
   .timeline-item { grid-template-columns: 1fr; gap: 0.5rem; }
 }
+/* Project Cards with Blurred Backdrop */
+.project-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  margin-top: 1.5rem;
+}
+
+.project-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 1.65rem 1.75rem;
+  border: 1.5px solid var(--heading);
+  border-radius: 12px;
+  text-decoration: none;
+  overflow: hidden;
+  background-color: var(--bg);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Blurred background image layer */
+.card-bg {
+  position: absolute;
+  inset: -12px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(5px);
+  opacity: 0.25;
+  z-index: 0;
+  transition: opacity 0.2s ease, transform 0.25s ease;
+}
+
+.project-card:hover .card-bg {
+  opacity: 0.34;
+  transform: scale(1.02);
+}
+
+/* Semi-transparent wash so text remains crisp */
+.card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.55) 100%);
+  z-index: 1;
+}
+
+[data-theme="dark"] .card-overlay {
+  background: linear-gradient(90deg, rgba(18, 18, 18, 0.85) 0%, rgba(18, 18, 18, 0.68) 100%);
+}
+
+/* Left sharp square thumbnail */
+.card-thumb {
+  position: relative;
+  z-index: 2;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1.5px solid var(--heading);
+  background: #ffffff;
+  object-fit: cover;
+}
+
+/* Right text block */
+.card-content {
+  position: relative;
+  z-index: 2;
+}
+
+.card-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--heading);
+  margin-bottom: 0.3rem;
+}
+
+.card-subtitle {
+  font-size: 0.94rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .project-card {
+    padding: 1.25rem;
+    gap: 1rem;
+  }
+  .card-thumb {
+    width: 56px;
+    height: 56px;
+  }
+}
