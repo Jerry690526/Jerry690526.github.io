@@ -356,43 +356,26 @@ body {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
 }
 
-/* Blurred background image layer */
-.card-bg {
-  position: absolute;
-  inset: -10px;
-  background-size: cover;
-  background-position: center;
-  filter: blur(4px);
-  opacity: 0.85;
-  z-index: 0;
-  transition: opacity 0.2s ease, transform 0.25s ease;
-}
-
-.project-card:hover .card-bg {
-  opacity: 0.95;
-  transform: scale(1.03);
-}
-
-/* Lighter wash so the underlying image colors remain clearly visible */
 .card-overlay {
   position: absolute;
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(255, 255, 255, 0.45) 60%,
-    rgba(255, 255, 255, 0.30) 100%
+    rgba(15, 23, 42, 0.82) 0%,
+    rgba(15, 23, 42, 0.58) 65%,
+    rgba(15, 23, 42, 0.40) 100%
   );
   z-index: 1;
 }
 
-[data-theme="dark"] .card-overlay {
-  background: linear-gradient(
-    90deg,
-    rgba(18, 18, 18, 0.75) 0%,
-    rgba(18, 18, 18, 0.50) 60%,
-    rgba(18, 18, 18, 0.35) 100%
-  );
+.card-title {
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.card-subtitle {
+  color: #e2e8f0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 }
 
 /* Subtle text halo so black/white text stays crisp over detailed image areas */
