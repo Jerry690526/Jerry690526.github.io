@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jerry Jones David | Education</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="site-title">Jerry Jones David</a>
+      <nav class="nav-links">
+        <a href="index.html">About</a>
+        <a href="education.html" class="active">Education</a>
+        <a href="publications.html">Publications</a>
+        <a href="projects.html">Projects</a>
+        <button id="theme-btn" title="Toggle Dark/Light Theme">
+          <i class="fa-solid fa-sun"></i>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Container -->
+  <div class="page-wrapper">
+    
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <img src="avatar.jpg" alt="Jerry Jones David" class="avatar" />
+      <div class="author-name">Jerry Jones David</div>
+      <div class="author-bio">Complex Systems &amp; Network Science</div>
+
+      <ul class="social-list">
+        <li><i class="fa-solid fa-location-dot"></i> Indore / Kerala, India</li>
+        <li><i class="fa-solid fa-building-columns"></i> IIT Indore</li>
+        <li><i class="fa-solid fa-envelope"></i> <a href="mailto:jerrydavid8@gmail.com">jerrydavid8@gmail.com</a></li>
+        <li><i class="fa-brands fa-github"></i> <a href="https://github.com/Jerry690526" target="_blank">GitHub (Jerry690526)</a></li>
+        <li><i class="fa-brands fa-linkedin"></i> <a href="https://www.linkedin.com/in/jerry-jones-david" target="_blank">LinkedIn</a></li>
+      </ul>
+    </aside>
+
+    <!-- Right Content -->
+    <main class="main-content">
+      <h1>Education</h1>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-left">
+            <div class="timeline-role">Ph.D. in Physics</div>
+            <div class="timeline-org">Indian Institute of Technology (IIT) Indore</div>
+            <div class="timeline-date">Aug 2021 &ndash; Aug 2026 (Thesis Submitted)</div>
+          </div>
+          <div class="timeline-right">
+            <ul>
+              <li><strong>Thesis:</strong> <em>Functional hypergraphs of stock markets</em> (Advisor: Prof. Sarika Jalan).</li>
+              <li>Developed information-theoretic algorithms with Monte Carlo surrogate validation to detect triadic interactions from time series.</li>
+              <li>Analyzed market hypergraphs using Forman-Ricci curvature, von Neumann entropy, and custom community detection algorithms.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-left">
+            <div class="timeline-role">M.Sc. in Physics</div>
+            <div class="timeline-org">Mahatma Gandhi (MG) University, Kerala</div>
+            <div class="timeline-date">2018 &ndash; 2020 &middot; GPA: 8.0/10</div>
+          </div>
+          <div class="timeline-right">
+            <ul>
+              <li><strong>Thesis:</strong> <em>Comparative study of Feynman path integral formalism and De-Broglie Pilot wave theory.</em></li>
+              <li><strong>National Qualifications:</strong> CSIR-UGC NET Junior Research Fellowship (AIR 134, Physical Sciences, 2020) &amp; GATE Physics (2020).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-left">
+            <div class="timeline-role">B.Sc. in Physics</div>
+            <div class="timeline-org">Saint Berchmans College, Kerala</div>
+            <div class="timeline-date">2015 &ndash; 2018 &middot; GPA: 8.0/10</div>
+          </div>
+          <div class="timeline-right">
+            <ul>
+              <li>Undergraduate training in classical mechanics, statistical physics, electromagnetism, and mathematical methods.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    const btn = document.getElementById('theme-btn');
+    const icon = btn.querySelector('i');
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      icon.className = 'fa-solid fa-moon';
+    }
+    btn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    });
+  </script>
+</body>
+</html>
