@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jerry Jones David | Playground</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- D3.js v7 (includes d3-force, d3-polygon, and d3-delaunay) -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    .toy-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+    }
+
+    .toy-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .toy-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--heading);
+    }
+
+    .toy-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+      max-width: 600px;
+    }
+
+    .toy-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--badge-bg);
+      color: var(--heading);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* Hypergraph Canvas */
+    #hypergraph-box {
+      width: 100%;
+      height: 430px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at center, rgba(0, 119, 204, 0.03) 0%, transparent 75%);
+    }
+
+    .hypergraph-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 0.85rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .hg-status {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    /* Football Delaunay Pitch */
+    #pitch-wrapper {
+      width: 100%;
+      position: relative;
+    }
+
+    #pitch-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: #164e33;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .metric-box {
+      background: var(--badge-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+    }
+
+    .metric-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--heading);
+      margin-top: 0.15rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-val.regime {
+      color: var(--accent);
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation (Strictly plain links; Playground & Books remain hidden for Poincaré discovery) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="site-title">Jerry Jones David</a>
+      <nav class="nav-links">
+        <a href="index.html">About</a>
+        <a href="education.html">Education</a>
+        <a href="publications.html">Publications</a>
+        <a href="projects.html">Projects</a>
+        <button id="theme-btn" title="Toggle Dark/Light Theme">
+          <i class="fa-solid fa-sun"></i>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Container -->
+  <div class="page-wrapper">
+    
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <img src="avatar.jpg" alt="Jerry Jones David" class="avatar" onerror="this.src='https://github.com/Jerry690526.png'" />
+      <div class="author-name">Jerry Jones David</div>
+      <div class="author-bio">Complex Systems &amp; Network Science</div>
+
+      <ul class="social-list">
+        <li><i class="fa-solid fa-location-dot"></i> Indore / Kerala, India</li>
+        <li><i class="fa-solid fa-building-columns"></i> IIT Indore</li>
+        <li><i class="fa-solid fa-envelope"></i> <a href="mailto:jerrydavid8@gmail.com">jerrydavid8@gmail.com</a></li>
+        <li><i class="fa-brands fa-github"></i> <a href="https://github.com/Jerry690526" target="_blank">GitHub (Jerry690526)</a></li>
+        <li><i class="fa-brands fa-linkedin"></i> <a href="https://www.linkedin.com/in/jerry-jones-david" target="_blank">LinkedIn</a></li>
+      </ul>
+    </aside>
+
+    <!-- Right Content -->
+    <main class="main-content">
+      <h1>Interactive Playground</h1>
+      <p>
+        Two small experiments translating ideas from my research—higher-order interactions and spatial network topology—into interactive toys.
+      </p>
+
+      <!-- TOY 1: INTEREST & RESEARCH HYPERGRAPH -->
+      <section class="toy-card">
+        <div class="toy-header">
+          <div>
+            <div class="toy-title">1. Higher-Order Research &amp; Interest Hypergraph</div>
+            <div class="toy-desc">
+              Drag any node. Translucent hulls represent 3- and 4-body hyperedges (papers &amp; projects) binding multiple domains together. Toggle <strong>Pairwise Projection</strong> to see how standard 2-body graphs flatten triadic structure into ambiguous cliques.
+            </div>
+          </div>
+          <div class="toy-controls">
+            <button id="btn-hyper" class="pill-btn active">Hypergraph (3+ Body)</button>
+            <button id="btn-pairwise" class="pill-btn">Pairwise Projection</button>
+          </div>
+        </div>
+
+        <div id="hypergraph-box">
+          <div class="hg-status" id="hg-status">Mode: Polyadic Hyperedges (Distinguishes true 3-body synergy)</div>
+        </div>
+
+        <div class="hypergraph-legend">
+          <div class="legend-item"><span class="legend-swatch" style="background: rgba(2, 132, 199, 0.35); border: 1px solid #0284c7;"></span> Financial Hypergraphs (Entropy / Chaos)</div>
+          <div class="legend-item"><span class="legend-swatch" style="background: rgba(22, 163, 74, 0.35); border: 1px solid #16a34a;"></span> Spatiotemporal Football Topology</div>
+          <div class="legend-item"><span class="legend-swatch" style="background: rgba(217, 119, 6, 0.35); border: 1px solid #d97706;"></span> Latent Hyperbolic Geometry</div>
+          <div class="legend-item"><span class="legend-swatch" style="background: rgba(147, 51, 234, 0.35); border: 1px solid #9333ea;"></span> Urban Scaling &amp; Narrative Systems</div>
+        </div>
+      </section>
+
+      <!-- TOY 2: FOOTBALL DELAUNAY TRIANGULATION & PASSING ENTROPY -->
+      <section class="toy-card">
+        <div class="toy-header">
+          <div>
+            <div class="toy-title">2. Football Pitch: Delaunay Triangulation &amp; Passing Entropy</div>
+            <div class="toy-desc">
+              Move your cursor (the ball) to highlight the enclosing Delaunay passing triangle, <strong>click</strong> to execute a pass to the nearest vertex, or <strong>drag players</strong> to reshape team geometry.
+            </div>
+          </div>
+          <div class="toy-controls">
+            <button id="btn-formation" class="pill-btn">Preset: 4-3-3</button>
+            <button id="btn-reset-pass" class="pill-btn">Reset Passes</button>
+          </div>
+        </div>
+
+        <div id="pitch-wrapper">
+          <svg id="pitch-svg" viewBox="0 0 700 450" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <div class="metrics-bar">
+          <div class="metric-box">
+            <div class="metric-label">Passes Recorded</div>
+            <div class="metric-val" id="m-passes">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Triangle Entropy (H<sub>tri</sub>)</div>
+            <div class="metric-val" id="m-htri">0.00 bits</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Transition Entropy (H<sub>trans</sub>)</div>
+            <div class="metric-val" id="m-htrans">0.00 bits</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Tactical Regime</div>
+            <div class="metric-val regime" id="m-regime">Awaiting Passes</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Theme Persistence Script -->
+  <script>
+    const btn = document.getElementById('theme-btn');
+    const icon = btn.querySelector('i');
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      icon.className = 'fa-solid fa-moon';
+    }
+    btn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    });
+  </script>
+
+  <!-- TOY 1 SCRIPT: D3 FORCE HYPERGRAPH WITH CONVEX HULLS -->
+  <script>
+    (function () {
+      const container = document.getElementById('hypergraph-box');
+      const width = container.clientWidth || 720;
+      const height = 430;
+
+      const nodes = [
+        { id: 'Information Theory', group: 1 },
+        { id: 'Higher-Order Networks', group: 1 },
+        { id: 'Quantitative Finance', group: 1 },
+        { id: 'Football Analytics', group: 2 },
+        { id: 'Spatial Geometry', group: 2 },
+        { id: 'Urban Scaling', group: 3 },
+        { id: 'Books & Philosophy', group: 3 },
+        { id: 'Art & Symmetry', group: 3 }
+      ];
+
+      // Each hyperedge joins 3 or 4 nodes
+      const hyperedges = [
+        {
+          id: 'he1',
+          label: 'Financial Hypergraphs',
+          members: ['Information Theory', 'Higher-Order Networks', 'Quantitative Finance'],
+          color: '#0284c7'
+        },
+        {
+          id: 'he2',
+          label: 'Spatiotemporal Football',
+          members: ['Higher-Order Networks', 'Football Analytics', 'Spatial Geometry'],
+          color: '#16a34a'
+        },
+        {
+          id: 'he3',
+          label: 'Latent Hyperbolic Geometry',
+          members: ['Higher-Order Networks', 'Spatial Geometry', 'Art & Symmetry', 'Urban Scaling'],
+          color: '#d97706'
+        },
+        {
+          id: 'he4',
+          label: 'Complex Systems & Narrative',
+          members: ['Urban Scaling', 'Books & Philosophy', 'Information Theory'],
+          color: '#9333ea'
+        }
+      ];
+
+      // Build pairwise projection links from hyperedges
+      const pairwiseMap = new Map();
+      hyperedges.forEach(he => {
+        for (let i = 0; i < he.members.length; i++) {
+          for (let j = i + 1; j < he.members.length; j++) {
+            const pair = [he.members[i], he.members[j]].sort().join('||');
+            pairwiseMap.set(pair, { source: he.members[i], target: he.members[j] });
+          }
+        }
+      });
+      const pairwiseLinks = Array.from(pairwiseMap.values());
+
+      const svg = d3.select('#hypergraph-box')
+        .append('svg')
+        .attr('width', '100%')
+        .attr('height', height)
+        .attr('viewBox', `0 0 ${width} ${height}`);
+
+      const hullLayer = svg.append('g').attr('class', 'hulls');
+      const linkLayer = svg.append('g').attr('class', 'links');
+      const nodeLayer = svg.append('g').attr('class', 'nodes');
+
+      let isHyperMode = true;
+
+      const simulation = d3.forceSimulation(nodes)
+        .force('link', d3.forceLink(pairwiseLinks).id(d => d.id).distance(115).strength(0.35))
+        .force('charge', d3.forceManyBody().strength(-340))
+        .force('center', d3.forceCenter(width / 2, height / 2))
+        .force('collide', d3.forceCollide(38));
+
+      // Draw pairwise links (hidden in hypergraph mode)
+      const linkElements = linkLayer.selectAll('line')
+        .data(pairwiseLinks)
+        .join('line')
+        .attr('stroke', '#888888')
+        .attr('stroke-width', 1.5)
+        .attr('stroke-opacity', 0);
+
+      // Draw hyperedge hulls
+      const hullElements = hullLayer.selectAll('path')
+        .data(hyperedges)
+        .join('path')
+        .attr('fill', d => d.color)
+        .attr('fill-opacity', 0.18)
+        .attr('stroke', d => d.color)
+        .attr('stroke-width', 2)
+        .attr('stroke-opacity', 0.65)
+        .attr('stroke-linejoin', 'round');
+
+      // Draw nodes
+      const nodeGroups = nodeLayer.selectAll('g')
+        .data(nodes)
+        .join('g')
+        .style('cursor', 'grab')
+        .call(d3.drag()
+          .on('start', (event, d) => {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+          })
+          .on('drag', (event, d) => {
+            d.fx = Math.max(30, Math.min(width - 30, event.x));
+            d.fy = Math.max(30, Math.min(height - 30, event.y));
+          })
+          .on('end', (event, d) => {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+          })
+        );
+
+      nodeGroups.append('circle')
+        .attr('r', 9)
+        .attr('fill', 'var(--accent)')
+        .attr('stroke', 'var(--bg)')
+        .attr('stroke-width', 2.5);
+
+      nodeGroups.append('text')
+        .text(d => d.id)
+        .attr('x', 13)
+        .attr('y', 4)
+        .attr('font-size', '12.5px')
+        .attr('font-weight', '600')
+        .attr('fill', 'var(--heading)')
+        .style('pointer-events', 'none');
+
+      // Helper to build padded smooth convex hull around hyperedge member coordinates
+      function computeHullPath(memberNames) {
+        const pad = 24;
+        const pts = [];
+        memberNames.forEach(name => {
+          const n = nodes.find(node => node.id === name);
+          if (n) {
+            pts.push([n.x - pad, n.y - pad]);
+            pts.push([n.x + pad, n.y - pad]);
+            pts.push([n.x - pad, n.y + pad]);
+            pts.push([n.x + pad, n.y + pad]);
+          }
+        });
+        const hull = d3.polygonHull(pts);
+        if (!hull) return '';
+        return d3.line().curve(d3.curveCatmullRomClosed.alpha(0.7))(hull);
+      }
+
+      simulation.on('tick', () => {
+        nodes.forEach(d => {
+          d.x = Math.max(40, Math.min(width - 130, d.x));
+          d.y = Math.max(35, Math.min(height - 35, d.y));
+        });
+
+        hullElements.attr('d', d => computeHullPath(d.members));
+
+        linkElements
+          .attr('x1', d => d.source.x)
+          .attr('y1', d => d.source.y)
+          .attr('x2', d => d.target.x)
+          .attr('y2', d => d.target.y);
+
+        nodeGroups.attr('transform', d => `translate(${d.x},${d.y})`);
+      });
+
+      // Mode Toggles
+      const btnHyper = document.getElementById('btn-hyper');
+      const btnPair = document.getElementById('btn-pairwise');
+      const statusEl = document.getElementById('hg-status');
+
+      btnHyper.addEventListener('click', () => {
+        isHyperMode = true;
+        btnHyper.classList.add('active');
+        btnPair.classList.remove('active');
+        hullElements.transition().duration(300).attr('fill-opacity', 0.18).attr('stroke-opacity', 0.65);
+        linkElements.transition().duration(300).attr('stroke-opacity', 0);
+        statusEl.textContent = 'Mode: Polyadic Hyperedges (Distinguishes true 3+ body synergy)';
+      });
+
+      btnPair.addEventListener('click', () => {
+        isHyperMode = false;
+        btnPair.classList.add('active');
+        btnHyper.classList.remove('active');
+        hullElements.transition().duration(300).attr('fill-opacity', 0).attr('stroke-opacity', 0);
+        linkElements.transition().duration(300).attr('stroke-opacity', 0.65);
+        statusEl.textContent = 'Mode: Pairwise Projection (4-body & 3-body hyperedges collapse into indistinguishable triangles)';
+      });
+
+      // Pause simulation when tab is hidden to save CPU
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) simulation.stop();
+        else simulation.alpha(0.1).restart();
+      });
+    })();
+  </script>
+
+  <!-- TOY 2 SCRIPT: DELAUNAY FOOTBALL PITCH & ENTROPY REGIMES -->
+  <script>
+    (function () {
+      const svg = d3.select('#pitch-svg');
+      const W = 700, H = 450;
+
+      // Draw Pitch Markings
+      const markings = svg.append('g')
+        .attr('stroke', 'rgba(255, 255, 255, 0.35)')
+        .attr('stroke-width', 1.8)
+        .attr('fill', 'none');
+
+      // Outer touchline
+      markings.append('rect').attr('x', 20).attr('y', 20).attr('width', W - 40).attr('height', H - 40);
+      // Halfway line & center circle
+      markings.append('line').attr('x1', W / 2).attr('y1', 20).attr('x2', W / 2).attr('y2', H - 20);
+      markings.append('circle').attr('cx', W / 2).attr('cy', H / 2).attr('r', 52);
+      markings.append('circle').attr('cx', W / 2).attr('cy', H / 2).attr('r', 2.5).attr('fill', 'rgba(255,255,255,0.5)');
+      // Penalty boxes
+      markings.append('rect').attr('x', 20).attr('y', H / 2 - 95).attr('width', 95).attr('height', 190);
+      markings.append('rect').attr('x', W - 115).attr('y', H / 2 - 95).attr('width', 95).attr('height', 190);
+
+      // 10 Outfield Players (4-3-3 & 3-5-2 presets)
+      const formations = {
+        '4-3-3': [
+          { id: 2, label: 'RB', x: 185, y: 375 },
+          { id: 4, label: 'RCB', x: 165, y: 275 },
+          { id: 5, label: 'LCB', x: 165, y: 175 },
+          { id: 3, label: 'LB', x: 185, y: 75 },
+          { id: 6, label: 'CDM', x: 295, y: 225 },
+          { id: 8, label: 'RCM', x: 375, y: 315 },
+          { id: 10, label: 'LCM', x: 375, y: 135 },
+          { id: 7, label: 'RW', x: 525, y: 365 },
+          { id: 9, label: 'ST', x: 565, y: 225 },
+          { id: 11, label: 'LW', x: 525, y: 85 }
+        ],
+        '3-5-2': [
+          { id: 4, label: 'RCB', x: 175, y: 325 },
+          { id: 5, label: 'CB', x: 155, y: 225 },
+          { id: 3, label: 'LCB', x: 175, y: 125 },
+          { id: 2, label: 'RWB', x: 345, y: 395 },
+          { id: 6, label: 'CDM', x: 290, y: 270 },
+          { id: 8, label: 'CM', x: 290, y: 180 },
+          { id: 7, label: 'LWB', x: 345, y: 55 },
+          { id: 10, label: 'CAM', x: 425, y: 225 },
+          { id: 9, label: 'RS', x: 555, y: 280 },
+          { id: 11, label: 'LS', x: 555, y: 170 }
+        ]
+      };
+
+      let currentFormation = '4-3-3';
+      let players = JSON.parse(JSON.stringify(formations[currentFormation]));
+
+      const triLayer = svg.append('g').attr('class', 'delaunay-triangles');
+      const passTrailLayer = svg.append('g').attr('class', 'pass-trails');
+      const playerLayer = svg.append('g').attr('class', 'players');
+
+      // Ball (tracks cursor)
+      let ballPos = { x: 340, y: 225 };
+      const ball = svg.append('circle')
+        .attr('r', 7)
+        .attr('fill', '#ffffff')
+        .attr('stroke', '#111111')
+        .attr('stroke-width', 2)
+        .style('pointer-events', 'none')
+        .attr('cx', ballPos.x)
+        .attr('cy', ballPos.y);
+
+      // Entropy & Passing State
+      let passHistory = []; // sequence of player IDs
+      let triangleCounts = new Map(); // canonical triangle string -> count
+      let transitionCounts = new Map(); // "from->to" -> count
+
+      function shannonEntropy(countMap) {
+        let total = 0;
+        countMap.forEach(v => total += v);
+        if (total === 0) return 0;
+        let H = 0;
+        countMap.forEach(v => {
+          const p = v / total;
+          if (p > 0) H -= p * Math.log2(p);
+        });
+        return H;
+      }
+
+      function classifyRegime(hTri, hTrans, numPasses) {
+        if (numPasses < 3) return 'Building Sequence...';
+        if (hTri < 1.1 && hTrans < 1.4) return 'Positional Overload (Low-Entropy Triangle)';
+        if (hTri >= 1.1 && hTrans < 1.8) return 'Structured Progression (Channeled Circuit)';
+        if (hTri >= 1.7 && hTrans >= 1.8) return 'Fluid Circulation (High-Entropy Switching)';
+        return 'Balanced Possession';
+      }
+
+      function updateMetrics() {
+        const n = passHistory.length;
+        const hTri = shannonEntropy(triangleCounts);
+        const hTrans = shannonEntropy(transitionCounts);
+        document.getElementById('m-passes').textContent = n;
+        document.getElementById('m-htri').textContent = `${hTri.toFixed(2)} bits`;
+        document.getElementById('m-htrans').textContent = `${hTrans.toFixed(2)} bits`;
+        document.getElementById('m-regime').textContent = classifyRegime(hTri, hTrans, n);
+      }
+
+      // Point-in-triangle test
+      function pointInTriangle(px, py, a, b, c) {
+        const v0x = c[0] - a[0], v0y = c[1] - a[1];
+        const v1x = b[0] - a[0], v1y = b[1] - a[1];
+        const v2x = px - a[0], v2y = py - a[1];
+        const dot00 = v0x * v0x + v0y * v0y;
+        const dot01 = v0x * v1x + v0y * v1y;
+        const dot02 = v0x * v2x + v0y * v2y;
+        const dot11 = v1x * v1x + v1y * v1y;
+        const dot12 = v1x * v2x + v1y * v2y;
+        const invDenom = 1 / (dot00 * dot11 - dot01 * dot01);
+        const u = (dot11 * dot02 - dot01 * dot12) * invDenom;
+        const v = (dot00 * dot12 - dot01 * dot02) * invDenom;
+        return (u >= 0) && (v >= 0) && (u + v <= 1);
+      }
+
+      let activeTriangleIds = null;
+
+      function renderPitch() {
+        const delaunay = d3.Delaunay.from(players, d => d.x, d => d.y);
+        const triangles = [];
+        for (let i = 0; i < delaunay.triangles.length; i += 3) {
+          const i0 = delaunay.triangles[i];
+          const i1 = delaunay.triangles[i + 1];
+          const i2 = delaunay.triangles[i + 2];
+          const p0 = players[i0], p1 = players[i1], p2 = players[i2];
+          const containsBall = pointInTriangle(ballPos.x, ballPos.y, [p0.x, p0.y], [p1.x, p1.y], [p2.x, p2.y]);
+          triangles.push({
+            key: [p0.id, p1.id, p2.id].sort((a, b) => a - b).join('-'),
+            coords: [[p0.x, p0.y], [p1.x, p1.y], [p2.x, p2.y]],
+            active: containsBall
+          });
+        }
+
+        const activeTri = triangles.find(t => t.active);
+        activeTriangleIds = activeTri ? activeTri.key : null;
+
+        triLayer.selectAll('polygon')
+          .data(triangles, d => d.key)
+          .join('polygon')
+          .attr('points', d => d.coords.map(c => c.join(',')).join(' '))
+          .attr('fill', d => d.active ? 'rgba(250, 204, 21, 0.34)' : 'rgba(255, 255, 255, 0.03)')
+          .attr('stroke', d => d.active ? 'rgba(250, 204, 21, 0.9)' : 'rgba(255, 255, 255, 0.25)')
+          .attr('stroke-width', d => d.active ? 2.2 : 1.1);
+
+        const pGroups = playerLayer.selectAll('g.player')
+          .data(players, d => d.id)
+          .join(enter => {
+            const g = enter.append('g').attr('class', 'player').style('cursor', 'grab');
+            g.append('circle')
+              .attr('r', 14)
+              .attr('fill', '#0284c7')
+              .attr('stroke', '#ffffff')
+              .attr('stroke-width', 2);
+            g.append('text')
+              .attr('text-anchor', 'middle')
+              .attr('dy', '0.35em')
+              .attr('font-size', '10px')
+              .attr('font-weight', '700')
+              .attr('fill', '#ffffff')
+              .style('pointer-events', 'none')
+              .text(d => d.label);
+            return g;
+          });
+
+        pGroups
+          .attr('transform', d => `translate(${d.x},${d.y})`)
+          .call(d3.drag()
+            .on('drag', (event, d) => {
+              d.x = Math.max(30, Math.min(W - 30, event.x));
+              d.y = Math.max(30, Math.min(H - 30, event.y));
+              renderPitch();
+            })
+          );
+      }
+
+      // Move cursor -> move ball & highlight Delaunay triangle
+      svg.on('mousemove', function (event) {
+        const [mx, my] = d3.pointer(event);
+        ballPos = { x: mx, y: my };
+        ball.attr('cx', mx).attr('cy', my);
+        renderPitch();
+      });
+
+      // Click on pitch -> record pass to nearest player & update H_tri and H_trans
+      svg.on('click', function (event) {
+        if (event.defaultPrevented) return; // ignore drag release
+        const [mx, my] = d3.pointer(event);
+
+        // Find nearest player to cursor
+        let nearest = players[0];
+        let minDist = Infinity;
+        players.forEach(p => {
+          const d = Math.hypot(p.x - mx, p.y - my);
+          if (d < minDist) {
+            minDist = d;
+            nearest = p;
+          }
+        });
+
+        // Draw pass line if there was a previous receiver
+        if (passHistory.length > 0) {
+          const prevId = passHistory[passHistory.length - 1];
+          const prevPlayer = players.find(p => p.id === prevId);
+          if (prevPlayer && prevPlayer.id !== nearest.id) {
+            passTrailLayer.append('line')
+              .attr('x1', prevPlayer.x)
+              .attr('y1', prevPlayer.y)
+              .attr('x2', nearest.x)
+              .attr('y2', nearest.y)
+              .attr('stroke', '#facc15')
+              .attr('stroke-width', 2)
+              .attr('stroke-dasharray', '4,3')
+              .attr('opacity', 0.85)
+              .transition()
+              .duration(2200)
+              .attr('opacity', 0.18);
+
+            const transKey = `${prevPlayer.id}->${nearest.id}`;
+            transitionCounts.set(transKey, (transitionCounts.get(transKey) || 0) + 1);
+          }
+        }
+
+        passHistory.push(nearest.id);
+
+        if (activeTriangleIds) {
+          triangleCounts.set(activeTriangleIds, (triangleCounts.get(activeTriangleIds) || 0) + 1);
+        }
+
+        // Snap ball visually to receiver
+        ballPos = { x: nearest.x, y: nearest.y };
+        ball.attr('cx', ballPos.x).attr('cy', ballPos.y);
+        renderPitch();
+        updateMetrics();
+      });
+
+      // Formation switcher
+      const btnForm = document.getElementById('btn-formation');
+      btnForm.addEventListener('click', () => {
+        currentFormation = currentFormation === '4-3-3' ? '3-5-2' : '4-3-3';
+        btnForm.textContent = `Preset: ${currentFormation}`;
+        players = JSON.parse(JSON.stringify(formations[currentFormation]));
+        renderPitch();
+      });
+
+      // Reset pass history
+      document.getElementById('btn-reset-pass').addEventListener('click', () => {
+        passHistory = [];
+        triangleCounts.clear();
+        transitionCounts.clear();
+        passTrailLayer.selectAll('line').remove();
+        updateMetrics();
+      });
+
+      renderPitch();
+    })();
+  </script>
+</body>
+</html>
