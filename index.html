@@ -7,88 +7,112 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="style.css" />
   <style>
-    /* Poincaré Disk Navigator Styling */
-    .poincare-section {
-      margin-bottom: 2.75rem;
+    /* Manifold Navigator Section (Placed Below About) */
+    .manifold-section {
+      margin-top: 2.75rem;
     }
 
-    .poincare-wrapper {
+    .manifold-wrapper {
       display: flex;
       flex-direction: column;
       align-items: center;
-      background: radial-gradient(circle at center, rgba(0, 119, 204, 0.04) 0%, transparent 72%);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.5rem 1rem 1.25rem;
+      border-radius: 16px;
+      padding: 1.25rem;
+      background: #0c1522;
       position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
     }
 
-    #poincare-svg {
+    .manifold-stage {
+      position: relative;
       width: 100%;
-      max-width: 440px;
-      height: auto;
-      aspect-ratio: 1 / 1;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
       cursor: grab;
       touch-action: none;
       user-select: none;
-      overflow: visible;
     }
 
-    #poincare-svg:active {
+    .manifold-stage:active {
       cursor: grabbing;
     }
 
-    .poincare-controls {
+    /* Your custom generated manifold artwork as the responsive base layer */
+    #manifold-bg-img {
+      position: absolute;
+      inset: -6%;
+      width: 112%;
+      height: 112%;
+      object-fit: cover;
+      opacity: 0.78;
+      pointer-events: none;
+      transition: transform 0.08s linear;
+      will-change: transform;
+    }
+
+    #manifold-svg {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .manifold-controls {
       display: flex;
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      max-width: 440px;
-      margin-top: 0.75rem;
+      margin-top: 0.9rem;
       gap: 0.75rem;
       flex-wrap: wrap;
     }
 
-    .poincare-caption {
-      font-size: 0.82rem;
-      color: var(--muted);
-      line-height: 1.4;
+    .manifold-caption {
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      line-height: 1.45;
       flex: 1;
     }
 
+    .manifold-caption strong {
+      color: #ffffff;
+    }
+
     .reset-disk-btn {
-      padding: 0.35rem 0.75rem;
+      padding: 0.4rem 0.85rem;
       font-size: 0.8rem;
       font-weight: 600;
       border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--badge-bg);
-      color: var(--heading);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      color: #e0f2fe;
       cursor: pointer;
       white-space: nowrap;
-      transition: border-color 0.15s;
+      transition: border-color 0.15s, background 0.15s;
     }
 
     .reset-disk-btn:hover {
-      border-color: var(--accent);
+      border-color: #38bdf8;
+      background: rgba(30, 41, 59, 0.95);
     }
 
-    .disk-node {
+    .disk-node.nav-node {
       cursor: pointer;
     }
 
-    .disk-node circle.node-core {
-      transition: stroke-width 0.15s;
-    }
-
-    .disk-node:hover circle.node-core {
+    .disk-node.nav-node:hover circle.node-core {
       stroke-width: 3px;
+      filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.9));
     }
   </style>
 </head>
 <body>
 
-  <!-- Plain Top Navigation Fallback (Keeps Playground & Books exclusive to the Poincaré disk) -->
+  <!-- Plain Top Navigation Fallback (Keeps Playground & Books exclusive to the manifold) -->
   <header class="topbar">
     <div class="topbar-inner">
       <a href="index.html" class="site-title">Jerry Jones David</a>
@@ -124,21 +148,8 @@
 
     <!-- Right Content -->
     <main class="main-content">
-      
-      <!-- POINCARÉ DISK HYPERBOLIC NAVIGATOR -->
-      <section class="poincare-section" aria-label="Hyperbolic Site Navigator">
-        <div class="poincare-wrapper">
-          <svg id="poincare-svg" viewBox="-230 -230 460 460"></svg>
-          <div class="poincare-controls">
-            <div class="poincare-caption">
-              <strong>Poincaré Disk Navigator:</strong> Drag to apply a Möbius isometry in $\mathbb{H}^2$ and bring nodes toward the origin; click any node to open it (including hidden <em>Playground</em> &amp; <em>Books</em> spaces).
-            </div>
-            <button id="reset-disk" class="reset-disk-btn" title="Recenter origin">Recenter</button>
-          </div>
-        </div>
-      </section>
 
-      <!-- RESEARCH SUMMARY -->
+      <!-- RESEARCH SUMMARY (FIRST) -->
       <section id="about">
         <h1>About me</h1>
         <h2>Research Summary</h2>
@@ -157,6 +168,25 @@
           <span class="tag">Information Theory</span>
           <span class="tag">Nonlinear Dynamics</span>
           <span class="tag">Complex Systems</span>
+        </div>
+      </section>
+
+      <!-- HYPERBOLIC MANIFOLD NAVIGATOR (BELOW ABOUT) -->
+      <section class="manifold-section" aria-label="Hyperbolic Manifold Navigator">
+        <h2>Interactive Manifold Navigator</h2>
+        <div class="manifold-wrapper">
+          <div class="manifold-stage" id="manifold-stage">
+            <!-- Upload your generated image as manifold.png in the root directory -->
+            <img src="manifold.png" alt="Hyperbolic Research Manifold" id="manifold-bg-img" />
+            <svg id="manifold-svg" viewBox="-400 -225 800 450"></svg>
+          </div>
+
+          <div class="manifold-controls">
+            <div class="manifold-caption">
+              <strong>Explore the Manifold:</strong> Drag anywhere to deform the hyperbolic coordinate grid and transport nodes across the space. Click any glowing node to open its page—including hidden <em>Playground ✦</em> and <em>Books ✦</em> spaces.
+            </div>
+            <button id="reset-disk" class="reset-disk-btn" title="Recenter origin">Recenter</button>
+          </div>
         </div>
       </section>
 
@@ -181,15 +211,19 @@
     });
   </script>
 
-  <!-- POINCARÉ DISK MÖBIUS NAVIGATOR SCRIPT -->
+  <!-- INTERACTIVE MANIFOLD SCRIPT (18 NODES + LIVE DEFORMING GRID + WORKING LINKS) -->
   <script>
     (function () {
-      const svg = document.getElementById('poincare-svg');
+      const stage = document.getElementById('manifold-stage');
+      const bgImg = document.getElementById('manifold-bg-img');
+      const svg = document.getElementById('manifold-svg');
       const NS = 'http://www.w3.org/2000/svg';
-      const R = 205; // Disk radius in SVG units
 
-      // Complex arithmetic helpers for z = { re, im }
-      const cAdd = (a, b) => ({ re: a.re + b.re, im: a.im + b.im });
+      // Elliptical / double-lobed manifold scaling to match the 16:9 artwork
+      const RX = 365;
+      const RY = 200;
+
+      // Complex arithmetic helpers for z = { re, im } in unit disk
       const cSub = (a, b) => ({ re: a.re - b.re, im: a.im - b.im });
       const cMul = (a, b) => ({ re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re });
       const cConj = (a) => ({ re: a.re, im: -a.im });
@@ -206,190 +240,256 @@
         return cDiv(num, den);
       }
 
-      // Inverse Möbius map: T_{-a}(w) = (w + a) / (1 + conj(a)*w)
       function invMobius(w, a) {
         return mobius(w, { re: -a.re, im: -a.im });
       }
 
-      // Compute SVG path for exact hyperbolic geodesic between two points u, v inside the unit disk
-      function geodesicPath(u, v) {
-        const x1 = u.re * R, y1 = u.im * R;
-        const x2 = v.re * R, y2 = v.im * R;
-        const cross = u.re * v.im - u.im * v.re;
-
-        // If nearly collinear with the origin, geodesic is a Euclidean straight line
-        if (Math.abs(cross) < 1e-3) {
-          return `M ${x1.toFixed(2)} ${y1.toFixed(2)} L ${x2.toFixed(2)} ${y2.toFixed(2)}`;
-        }
-
-        // Circle orthogonal to unit circle passing through u and v
-        const u2 = cAbs2(u), v2 = cAbs2(v);
-        const det = 2 * cross;
-        const cx = ((u2 + 1) * v.im - (v2 + 1) * u.im) / det;
-        const cy = ((v2 + 1) * u.re - (u2 + 1) * v.re) / det;
-        const radius = Math.hypot(cx - u.re, cy - u.im) * R;
-        const sweep = cross > 0 ? 0 : 1;
-
-        return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${radius.toFixed(2)} ${radius.toFixed(2)} 0 0 ${sweep} ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+      // Map unit disk point w to manifold screen coordinates (with subtle double-lobe pinch)
+      function diskToManifold(w) {
+        const pinch = 1 - 0.14 * Math.exp(-6 * w.re * w.re);
+        return {
+          x: w.re * RX,
+          y: w.im * RY * pinch
+        };
       }
 
-      // Initial hyperbolic coordinates inside unit disk (|z| < 1)
-      const initialNodes = [
-        { id: 'about', label: 'About', url: '#about', z: { re: 0.0, im: 0.0 }, secret: false },
-        { id: 'publications', label: 'Publications', url: 'publications.html', z: { re: 0.44, im: -0.26 }, secret: false },
-        { id: 'projects', label: 'Projects', url: 'projects.html', z: { re: 0.44, im: 0.28 }, secret: false },
-        { id: 'education', label: 'Education', url: 'education.html', z: { re: -0.45, im: -0.25 }, secret: false },
-        { id: 'playground', label: 'Playground ✦', url: 'playground.html', z: { re: -0.42, im: 0.34 }, secret: true },
-        { id: 'books', label: 'Books ✦', url: 'books.html', z: { re: 0.02, im: 0.54 }, secret: true }
+      // Sampled geodesic curve between u and v in disk coordinates, mapped onto the manifold
+      function manifoldGeodesicPath(u, v) {
+        const steps = 16;
+        let d = '';
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          // Linear interpolation in Klein-like chord then pull back for smooth curved arc
+          const z = {
+            re: u.re * (1 - t) + v.re * t,
+            im: u.im * (1 - t) + v.im * t
+          };
+          const pt = diskToManifold(z);
+          d += (i === 0 ? 'M ' : ' L ') + `${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+        }
+        return d;
+      }
+
+      // 18 Nodes: 6 Page Navigation Nodes + 12 Concept/Research Nodes across the manifold
+      const nodes = [
+        // Primary & Hidden Page Nodes (clickable links)
+        { id: 'about', label: 'About', url: '#about', z: { re: 0.0, im: 0.0 }, type: 'page' },
+        { id: 'playground', label: 'Playground ✦', url: 'playground.html', z: { re: 0.36, im: -0.28 }, type: 'secret' },
+        { id: 'books', label: 'Books ✦', url: 'books.html', z: { re: -0.38, im: -0.26 }, type: 'secret' },
+        { id: 'publications', label: 'Publications', url: 'publications.html', z: { re: 0.42, im: 0.30 }, type: 'page' },
+        { id: 'projects', label: 'Projects', url: 'projects.html', z: { re: -0.40, im: 0.32 }, type: 'page' },
+        { id: 'education', label: 'Education', url: 'education.html', z: { re: 0.0, im: 0.56 }, type: 'page' },
+
+        // Concept & Research Nodes (12 nodes enriching the manifold network)
+        { id: 'c1', label: 'Hypergraphs', z: { re: 0.19, im: -0.14 }, type: 'concept' },
+        { id: 'c2', label: 'O-Information', z: { re: -0.20, im: -0.12 }, type: 'concept' },
+        { id: 'c3', label: 'Delaunay Pitch', z: { re: 0.58, im: -0.05 }, type: 'concept' },
+        { id: 'c4', label: 'Ricci Curvature', z: { re: 0.22, im: 0.22 }, type: 'concept' },
+        { id: 'c5', label: 'Mercator / HYDRA', z: { re: -0.22, im: 0.21 }, type: 'concept' },
+        { id: 'c6', label: 'Malayalam Lit', z: { re: -0.62, im: -0.06 }, type: 'concept' },
+        { id: 'c7', label: 'Entropy Regimes', z: { re: 0.0, im: -0.48 }, type: 'concept' },
+        { id: 'c8', label: 'Time Series', z: { re: 0.68, im: 0.24 }, type: 'concept' },
+        { id: 'c9', label: 'Urban Scaling', z: { re: -0.66, im: 0.26 }, type: 'concept' },
+        { id: 'c10', label: 'Surrogates', z: { re: 0.66, im: -0.36 }, type: 'concept' },
+        { id: 'c11', label: 'Philosophy', z: { re: -0.65, im: -0.38 }, type: 'concept' },
+        { id: 'c12', label: 'Phase Transitions', z: { re: 0.02, im: 0.28 }, type: 'concept' }
       ];
 
-      // Hyperbolic graph edges (geodesic web)
+      // Geodesic web connecting the 18 nodes
       const edges = [
-        ['about', 'publications'],
-        ['about', 'projects'],
-        ['about', 'education'],
-        ['about', 'playground'],
-        ['about', 'books'],
-        ['publications', 'projects'],
-        ['projects', 'playground'],
-        ['education', 'publications'],
-        ['playground', 'books'],
-        ['education', 'books']
+        ['about', 'c1'], ['about', 'c2'], ['about', 'c4'], ['about', 'c5'], ['about', 'c12'],
+        ['c1', 'playground'], ['c1', 'c7'], ['c1', 'c4'],
+        ['c2', 'books'], ['c2', 'c7'], ['c2', 'c5'],
+        ['playground', 'c3'], ['playground', 'c10'], ['playground', 'c7'],
+        ['books', 'c6'], ['books', 'c11'], ['books', 'c7'],
+        ['publications', 'c4'], ['publications', 'c8'], ['publications', 'c3'],
+        ['projects', 'c5'], ['projects', 'c9'], ['projects', 'c6'],
+        ['education', 'c12'], ['education', 'publications'], ['education', 'projects'],
+        ['c8', 'c10'], ['c9', 'c11'], ['c4', 'c12'], ['c5', 'c12']
       ];
 
-      // Subtle concentric hyperbolic horocycles / distance rings for Escher-like depth
-      const ringRadii = [0.35, 0.65, 0.86, 1.0];
-      ringRadii.forEach((rFrac, idx) => {
-        const circle = document.createElementNS(NS, 'circle');
-        circle.setAttribute('cx', 0);
-        circle.setAttribute('cy', 0);
-        circle.setAttribute('r', (rFrac * R).toFixed(1));
-        circle.setAttribute('fill', 'none');
-        circle.setAttribute('stroke', idx === 3 ? 'var(--accent)' : 'var(--border)');
-        circle.setAttribute('stroke-width', idx === 3 ? '2' : '1');
-        if (idx < 3) circle.setAttribute('stroke-dasharray', '3,4');
-        svg.appendChild(circle);
+      // SVG Layers
+      const gridLayer = document.createElementNS(NS, 'g');
+      const edgeLayer = document.createElementNS(NS, 'g');
+      const nodeLayer = document.createElementNS(NS, 'g');
+      svg.appendChild(gridLayer);
+      svg.appendChild(edgeLayer);
+      svg.appendChild(nodeLayer);
+
+      // Build dynamic background hyperbolic grid (concentric horocycles + radial rays)
+      const radialCount = 16;
+      const ringRadii = [0.22, 0.44, 0.66, 0.85, 0.98];
+
+      const gridRingEls = ringRadii.map((r, idx) => {
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', idx === ringRadii.length - 1 ? 'rgba(125, 211, 252, 0.55)' : 'rgba(148, 163, 184, 0.22)');
+        path.setAttribute('stroke-width', idx === ringRadii.length - 1 ? '1.6' : '0.9');
+        if (idx < ringRadii.length - 1) path.setAttribute('stroke-dasharray', '3,4');
+        gridLayer.appendChild(path);
+        return { r, el: path };
       });
 
-      const edgeGroup = document.createElementNS(NS, 'g');
-      const nodeGroup = document.createElementNS(NS, 'g');
-      svg.appendChild(edgeGroup);
-      svg.appendChild(nodeGroup);
+      const gridRayEls = Array.from({ length: radialCount }, (_, k) => {
+        const theta = (2 * Math.PI * k) / radialCount;
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'rgba(148, 163, 184, 0.20)');
+        path.setAttribute('stroke-width', '0.9');
+        gridLayer.appendChild(path);
+        return { theta, el: path };
+      });
 
-      // Current focus offset a in the unit disk (so rendered position is T_a(z_0))
-      let focus = { re: 0, im: 0 };
-
-      // Create edge path elements
+      // Build edge SVG paths
       const edgeEls = edges.map(([src, dst]) => {
         const path = document.createElementNS(NS, 'path');
         path.setAttribute('fill', 'none');
-        path.setAttribute('stroke', 'var(--accent)');
-        path.setAttribute('stroke-opacity', '0.32');
-        path.setAttribute('stroke-width', '1.4');
-        edgeGroup.appendChild(path);
+        path.setAttribute('stroke', 'rgba(186, 230, 253, 0.38)');
+        path.setAttribute('stroke-width', '1.25');
+        edgeLayer.appendChild(path);
         return { src, dst, el: path };
       });
 
-      // Create node SVG groups
-      const nodeEls = initialNodes.map(n => {
-        const g = document.createElementNS(NS, 'g');
-        g.setAttribute('class', 'disk-node');
-
-        // Outer halo for secret/discoverable nodes (Playground & Books)
-        const halo = document.createElementNS(NS, 'circle');
-        halo.setAttribute('fill', 'none');
-        halo.setAttribute('stroke', n.secret ? '#eab308' : 'var(--accent)');
-        halo.setAttribute('stroke-width', n.secret ? '1.5' : '1');
-        halo.setAttribute('stroke-opacity', n.secret ? '0.65' : '0.25');
-
-        const core = document.createElementNS(NS, 'circle');
-        core.setAttribute('class', 'node-core');
-        core.setAttribute('fill', n.secret ? '#d97706' : 'var(--accent)');
-        core.setAttribute('stroke', 'var(--bg)');
-        core.setAttribute('stroke-width', '2');
-
-        const label = document.createElementNS(NS, 'text');
-        label.setAttribute('text-anchor', 'middle');
-        label.setAttribute('font-weight', '600');
-        label.setAttribute('fill', 'var(--heading)');
-        label.textContent = n.label;
-
-        g.appendChild(halo);
-        g.appendChild(core);
-        g.appendChild(label);
-        nodeGroup.appendChild(g);
-
-        // Navigate on click (only if not dragging)
-        g.addEventListener('click', (e) => {
-          if (wasDragged) return;
-          e.stopPropagation();
-          if (n.url.startsWith('#')) {
-            document.querySelector(n.url)?.scrollIntoView({ behavior: 'smooth' });
-          } else {
-            window.location.href = n.url;
-          }
-        });
-
-        return { data: n, g, halo, core, label };
-      });
-
-      function render() {
-        const posMap = new Map();
-
-        nodeEls.forEach(item => {
-          const w = mobius(item.data.z, focus);
-          posMap.set(item.data.id, w);
-
-          const px = w.re * R;
-          const py = w.im * R;
-          const r2 = cAbs2(w);
-
-          // Conformal scaling factor in Poincaré disk: (1 - |w|^2)
-          const conformal = Math.max(0.28, 1 - 0.72 * r2);
-          const nodeRadius = 15 * conformal;
-          const fontSize = Math.max(9.5, 13 * conformal);
-
-          item.g.setAttribute('transform', `translate(${px.toFixed(2)}, ${py.toFixed(2)})`);
-          item.core.setAttribute('r', nodeRadius.toFixed(2));
-          item.halo.setAttribute('r', (nodeRadius + 4.5 * conformal).toFixed(2));
-          item.label.setAttribute('y', (nodeRadius + fontSize + 2).toFixed(2));
-          item.label.setAttribute('font-size', `${fontSize.toFixed(1)}px`);
-          item.label.setAttribute('opacity', Math.max(0.45, conformal).toFixed(2));
-        });
-
-        edgeEls.forEach(edge => {
-          const u = posMap.get(edge.src);
-          const v = posMap.get(edge.dst);
-          if (u && v) {
-            edge.el.setAttribute('d', geodesicPath(u, v));
-          }
-        });
-      }
-
-      // Pointer drag handling (Möbius translation)
+      let focus = { re: 0, im: 0 };
       let isDragging = false;
       let wasDragged = false;
       let dragStartMouse = null;
       let dragStartFocus = null;
 
-      function clientToDisk(evt) {
-        const rect = svg.getBoundingClientRect();
-        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
-        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
-        const x = ((clientX - rect.left) / rect.width) * 460 - 230;
-        const y = ((clientY - rect.top) / rect.height) * 460 - 230;
-        return { re: x / R, im: y / R };
+      // Build 18 node SVG groups
+      const nodeEls = nodes.map(n => {
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('class', n.url ? 'disk-node nav-node' : 'disk-node');
+
+        const isSecret = n.type === 'secret';
+        const isPage = n.type === 'page';
+
+        const halo = document.createElementNS(NS, 'circle');
+        halo.setAttribute('fill', 'none');
+        halo.setAttribute('stroke', isSecret ? '#facc15' : (isPage ? '#38bdf8' : 'rgba(226, 232, 240, 0.35)'));
+        halo.setAttribute('stroke-width', isSecret ? '1.8' : '1.1');
+        halo.setAttribute('stroke-opacity', isSecret ? '0.85' : '0.5');
+
+        const core = document.createElementNS(NS, 'circle');
+        core.setAttribute('class', 'node-core');
+        core.setAttribute('fill', isSecret ? '#f59e0b' : (isPage ? '#0284c7' : '#e2e8f0'));
+        core.setAttribute('stroke', '#0f172a');
+        core.setAttribute('stroke-width', '1.8');
+
+        const label = document.createElementNS(NS, 'text');
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('font-weight', isPage || isSecret ? '700' : '500');
+        label.setAttribute('fill', isSecret ? '#fef08a' : (isPage ? '#ffffff' : '#cbd5e1'));
+        label.style.textShadow = '0 1px 4px rgba(0, 0, 0, 0.95)';
+        label.style.pointerEvents = 'none';
+        label.textContent = n.label;
+
+        g.appendChild(halo);
+        g.appendChild(core);
+        g.appendChild(label);
+        nodeLayer.appendChild(g);
+
+        // Reliable click navigation for all linked nodes
+        if (n.url) {
+          g.addEventListener('click', (e) => {
+            if (wasDragged) return;
+            e.stopPropagation();
+            if (n.url.startsWith('#')) {
+              document.querySelector(n.url)?.scrollIntoView({ behavior: 'smooth' });
+            } else {
+              window.location.href = n.url;
+            }
+          });
+        }
+
+        return { data: n, g, halo, core, label };
+      });
+
+      function render() {
+        // Subtle parallax shift on underlying manifold.png artwork
+        const imgShiftX = (-focus.re * 24).toFixed(1);
+        const imgShiftY = (-focus.im * 16).toFixed(1);
+        const imgScale = (1 + 0.06 * Math.hypot(focus.re, focus.im)).toFixed(3);
+        bgImg.style.transform = `translate(${imgShiftX}px, ${imgShiftY}px) scale(${imgScale})`;
+
+        // 1. Render deforming hyperbolic background grid rings
+        gridRingEls.forEach(ring => {
+          const segs = 64;
+          let d = '';
+          for (let i = 0; i <= segs; i++) {
+            const ang = (2 * Math.PI * i) / segs;
+            const z0 = { re: ring.r * Math.cos(ang), im: ring.r * Math.sin(ang) };
+            const w = mobius(z0, focus);
+            const pt = diskToManifold(w);
+            d += (i === 0 ? 'M ' : ' L ') + `${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+          }
+          ring.el.setAttribute('d', d);
+        });
+
+        // 2. Render deforming hyperbolic radial geodesics
+        gridRayEls.forEach(ray => {
+          const segs = 24;
+          let d = '';
+          for (let i = 0; i <= segs; i++) {
+            const r = (0.98 * i) / segs;
+            const z0 = { re: r * Math.cos(ray.theta), im: r * Math.sin(ray.theta) };
+            const w = mobius(z0, focus);
+            const pt = diskToManifold(w);
+            d += (i === 0 ? 'M ' : ' L ') + `${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+          }
+          ray.el.setAttribute('d', d);
+        });
+
+        // 3. Render 18 nodes with conformal scaling
+        const diskPosMap = new Map();
+        nodeEls.forEach(item => {
+          const w = mobius(item.data.z, focus);
+          diskPosMap.set(item.data.id, w);
+
+          const pt = diskToManifold(w);
+          const r2 = cAbs2(w);
+          const conformal = Math.max(0.32, 1 - 0.68 * r2);
+
+          const isNav = Boolean(item.data.url);
+          const baseR = isNav ? 12.5 : 6.5;
+          const nodeR = baseR * conformal;
+          const fontSize = Math.max(8.5, (isNav ? 12.5 : 10) * conformal);
+
+          item.g.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+          item.core.setAttribute('r', nodeR.toFixed(2));
+          item.halo.setAttribute('r', (nodeR + (isNav ? 4.5 : 2.5) * conformal).toFixed(2));
+          item.label.setAttribute('y', (nodeR + fontSize + 2).toFixed(1));
+          item.label.setAttribute('font-size', `${fontSize.toFixed(1)}px`);
+          item.label.setAttribute('opacity', Math.max(0.45, conformal).toFixed(2));
+        });
+
+        // 4. Render connecting geodesics
+        edgeEls.forEach(edge => {
+          const u = diskPosMap.get(edge.src);
+          const v = diskPosMap.get(edge.dst);
+          if (u && v) {
+            edge.el.setAttribute('d', manifoldGeodesicPath(u, v));
+          }
+        });
       }
 
-      svg.addEventListener('pointerdown', (e) => {
+      function clientToDisk(evt) {
+        const rect = stage.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        const x = ((clientX - rect.left) / rect.width) * 800 - 400;
+        const y = ((clientY - rect.top) / rect.height) * 450 - 225;
+        return { re: x / RX, im: y / RY };
+      }
+
+      stage.addEventListener('pointerdown', (e) => {
         isDragging = true;
         wasDragged = false;
         dragStartMouse = clientToDisk(e);
         dragStartFocus = { ...focus };
-        svg.setPointerCapture(e.pointerId);
       });
 
-      svg.addEventListener('pointermove', (e) => {
+      window.addEventListener('pointermove', (e) => {
         if (!isDragging) return;
         const curr = clientToDisk(e);
         const delta = cSub(curr, dragStartMouse);
@@ -397,26 +497,23 @@
           wasDragged = true;
         }
 
-        // Compose inverse shift with starting focus so dragged point tracks cursor naturally
         const shift = { re: -delta.re * 0.85, im: -delta.im * 0.85 };
         let nextFocus = invMobius(shift, dragStartFocus);
 
-        // Clamp |focus| <= 0.86 so boundary singularity never clips nodes completely off-disk
         const mag = Math.hypot(nextFocus.re, nextFocus.im);
-        if (mag > 0.86) {
-          nextFocus = { re: (nextFocus.re / mag) * 0.86, im: (nextFocus.im / mag) * 0.86 };
+        if (mag > 0.84) {
+          nextFocus = { re: (nextFocus.re / mag) * 0.84, im: (nextFocus.im / mag) * 0.84 };
         }
 
         focus = nextFocus;
         render();
       });
 
-      svg.addEventListener('pointerup', (e) => {
+      window.addEventListener('pointerup', () => {
         isDragging = false;
-        svg.releasePointerCapture(e.pointerId);
+        setTimeout(() => { wasDragged = false; }, 50);
       });
 
-      // Smooth animated recenter button
       document.getElementById('reset-disk').addEventListener('click', () => {
         const start = { ...focus };
         const t0 = performance.now();
