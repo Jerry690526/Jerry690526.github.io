@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jerry Jones David | Bookshelf</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Malayalam Editorial Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Bilingual Font Support */
+    [lang="ml"] {
+      font-family: 'Manjari', 'Noto Sans Malayalam', sans-serif;
+      line-height: 1.75;
+    }
+
+    .shelf-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--badge-bg);
+    }
+
+    .lang-btn {
+      padding: 0.45rem 0.95rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Weird-Shaped Asymmetrical Architectural Bookshelf */
+    .weird-bookcase {
+      display: flex;
+      flex-direction: column;
+      gap: 2.25rem;
+    }
+
+    .shelf-unit {
+      position: relative;
+      background: var(--badge-bg);
+      border: 1.5px solid var(--border);
+      padding: 1.35rem 1.5rem 0;
+      transition: border-color 0.2s;
+    }
+
+    /* Asymmetrical / Angled Geometric Shelf Silhouettes */
+    .shelf-now {
+      border-color: var(--accent);
+      border-radius: 22px 6px 26px 8px;
+      clip-path: polygon(0 0, 100% 2%, 99% 100%, 1% 98%);
+      background: linear-gradient(135deg, rgba(0, 119, 204, 0.06) 0%, var(--badge-bg) 75%);
+    }
+
+    .shelf-year-odd {
+      width: 94%;
+      margin-left: 0;
+      border-radius: 6px 24px 8px 18px;
+      clip-path: polygon(0 1%, 98% 0, 100% 99%, 1% 100%);
+    }
+
+    .shelf-year-even {
+      width: 94%;
+      margin-left: auto;
+      border-radius: 24px 6px 18px 8px;
+      clip-path: polygon(2% 0, 100% 2%, 99% 100%, 0 98%);
+    }
+
+    .shelf-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.1rem;
+    }
+
+    .shelf-tag {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--heading);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .shelf-now .shelf-tag {
+      color: var(--accent);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Book Spines Row resting on wooden/architectural plank */
+    .spines-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.65rem;
+      min-height: 175px;
+      padding: 0.5rem 0.5rem 0;
+      overflow-x: auto;
+    }
+
+    .shelf-plank {
+      height: 10px;
+      margin: 0 -1.5rem;
+      background: linear-gradient(90deg, var(--border), var(--muted), var(--border));
+      opacity: 0.45;
+    }
+
+    /* Individual Book Spine */
+    .book-spine {
+      position: relative;
+      width: 44px;
+      border-radius: 4px 4px 2px 2px;
+      padding: 0.65rem 0.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      color: #ffffff;
+      box-shadow: -2px 0 6px rgba(0, 0, 0, 0.14);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    /* Subtle organic tilt for leaning books */
+    .book-spine.lean-left {
+      transform: rotate(-4deg);
+      margin-right: 4px;
+    }
+
+    .book-spine.lean-right {
+      transform: rotate(3.5deg);
+      margin-left: 4px;
+    }
+
+    .book-spine:hover,
+    .book-spine.selected {
+      transform: translateY(-12px) rotate(0deg) scale(1.03);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
+      z-index: 5;
+    }
+
+    .spine-title {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      max-height: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .spine-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.75);
+      margin-top: 0.4rem;
+    }
+
+    /* Book Detail / Marginalia Reader Panel */
+    .book-inspector {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      background: var(--bg);
+      transition: all 0.2s ease;
+    }
+
+    .inspector-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .inspector-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--heading);
+    }
+
+    .inspector-author {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .inspector-status {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .inspector-note {
+      font-size: 0.95rem;
+      color: var(--text);
+      margin: 0.85rem 0 1rem;
+      line-height: 1.65;
+    }
+
+    .inspector-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    @media (max-width: 768px) {
+      .shelf-year-odd, .shelf-year-even {
+        width: 100%;
+      }
+      .shelf-now, .shelf-year-odd, .shelf-year-even {
+        clip-path: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Plain Top Navigation (Keeps Playground & Books exclusive to Poincaré discovery) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="site-title">Jerry Jones David</a>
+      <nav class="nav-links">
+        <a href="index.html">About</a>
+        <a href="education.html">Education</a>
+        <a href="publications.html">Publications</a>
+        <a href="projects.html">Projects</a>
+        <button id="theme-btn" title="Toggle Dark/Light Theme">
+          <i class="fa-solid fa-sun"></i>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Container -->
+  <div class="page-wrapper">
+    
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <img src="avatar.jpg" alt="Jerry Jones David" class="avatar" onerror="this.src='https://github.com/Jerry690526.png'" />
+      <div class="author-name">Jerry Jones David</div>
+      <div class="author-bio">Complex Systems &amp; Network Science</div>
+
+      <ul class="social-list">
+        <li><i class="fa-solid fa-location-dot"></i> Indore / Kerala, India</li>
+        <li><i class="fa-solid fa-building-columns"></i> IIT Indore</li>
+        <li><i class="fa-solid fa-envelope"></i> <a href="mailto:jerrydavid8@gmail.com">jerrydavid8@gmail.com</a></li>
+        <li><i class="fa-brands fa-github"></i> <a href="https://github.com/Jerry690526" target="_blank">GitHub (Jerry690526)</a></li>
+        <li><i class="fa-brands fa-linkedin"></i> <a href="https://www.linkedin.com/in/jerry-jones-david" target="_blank">LinkedIn</a></li>
+      </ul>
+    </aside>
+
+    <!-- Right Content -->
+    <main class="main-content">
+      <div class="shelf-header-bar">
+        <div>
+          <h1 style="margin-bottom: 0.35rem;" id="page-heading">Reading Shelf</h1>
+          <p style="margin-bottom: 0; color: var(--muted); font-size: 0.94rem;" id="page-subheading">
+            Click any spine on the shelf to inspect notes, marginalia, and shared ideas.
+          </p>
+        </div>
+
+        <!-- English / Malayalam Toggle -->
+        <div class="lang-toggle" role="group" aria-label="Language toggle">
+          <button class="lang-btn active" id="lang-en">English</button>
+          <button class="lang-btn" id="lang-ml" lang="ml">മലയാളം</button>
+        </div>
+      </div>
+
+      <!-- Asymmetrical Shelves Container -->
+      <div class="weird-bookcase" id="bookcase-root"></div>
+
+      <!-- Selected Book Marginalia Inspector -->
+      <section class="book-inspector" id="book-inspector" aria-live="polite">
+        <div class="inspector-top">
+          <div>
+            <div class="inspector-title" id="ins-title">Select a book spine</div>
+            <div class="inspector-author" id="ins-author"></div>
+          </div>
+          <span class="inspector-status" id="ins-status">Shelf</span>
+        </div>
+        <div class="inspector-note" id="ins-note">
+          Click any book standing on the shelves above to read notes and thematic connections.
+        </div>
+        <div class="inspector-tags" id="ins-tags"></div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- Theme Persistence Script -->
+  <script>
+    const btn = document.getElementById('theme-btn');
+    const icon = btn.querySelector('i');
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      icon.className = 'fa-solid fa-moon';
+    }
+    btn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    });
+  </script>
+
+  <!-- BILINGUAL BOOKSHELF DATA & RENDERER -->
+  <script>
+    (function () {
+      let currentLang = 'en';
+
+      // Edit this array anytime to add your actual books, years, and Malayalam translations
+      const BOOKS_DATA = [
+        // CURRENTLY READING SHELF
+        {
+          id: 'b1',
+          shelf: 'now',
+          height: 162,
+          width: 46,
+          color: '#0369a1',
+          lean: '',
+          en: {
+            title: 'Scale',
+            author: 'Geoffrey West',
+            note: 'Exploring universal scaling laws across biological organisms, cities, and companies—a direct bridge between statistical physics and urban complexity.'
+          },
+          ml: {
+            title: 'സ്കെയിൽ (Scale)',
+            author: 'ജെഫ്രി വെസ്റ്റ്',
+            note: 'ജീവജാലങ്ങളിലും നഗരങ്ങളിലും കാണപ്പെടുന്ന സാർവത്രിക സ്കെയിലിംഗ് നിയമങ്ങളെക്കുറിച്ചുള്ള പഠനം.'
+          },
+          tags: ['Complex Systems', 'Urban Scaling', 'Statistical Physics']
+        },
+        {
+          id: 'b2',
+          shelf: 'now',
+          height: 148,
+          width: 42,
+          color: '#15803d',
+          lean: 'lean-right',
+          en: {
+            title: 'Khasakkinte Itihasam',
+            author: 'O. V. Vijayan',
+            note: 'Re-reading Vijayan’s masterpiece for its mythic geography, existential stillness, and rhythmic Malayalam prose.'
+          },
+          ml: {
+            title: 'ഖസാക്കിന്റെ ഇതിഹാസം',
+            author: 'ഒ. വി. വിജയൻ',
+            note: 'മിത്തുകളും ദാർശനികതയും ഇഴചേരുന്ന മലയാളത്തിലെ എക്കാലത്തെയും മികച്ച നോവൽ.'
+          },
+          tags: ['Malayalam Literature', 'Philosophy', 'Narrative']
+        },
+
+        // 2026 SHELF
+        {
+          id: 'b3',
+          shelf: '2026',
+          height: 158,
+          width: 44,
+          color: '#b45309',
+          lean: '',
+          en: {
+            title: 'The Information',
+            author: 'James Gleick',
+            note: 'From talking drums to Shannon entropy—essential historical context for thinking about mutual information and higher-order synergy.'
+          },
+          ml: {
+            title: 'ദി ഇൻഫർമേഷൻ (The Information)',
+            author: 'ജെയിംസ് ഗ്ലീക്ക്',
+            note: 'ഷാനൻ എൻട്രോപ്പിയുടെയും വിവരസിദ്ധാന്തത്തിന്റെയും ചരിത്രപരമായ വികാസം.'
+          },
+          tags: ['Information Theory', 'Entropy', 'History of Science']
+        },
+        {
+          id: 'b4',
+          shelf: '2026',
+          height: 144,
+          width: 40,
+          color: '#4338ca',
+          lean: '',
+          en: {
+            title: 'Sapiens / Homo Deus (Notes on Networks)',
+            author: 'Yuval Noah Harari',
+            note: 'Read alongside network science work on how intersubjective stories scale human coordination.'
+          },
+          ml: {
+            title: 'സാപിയൻസ് (Sapiens)',
+            author: 'യുവാൽ നോവ ഹരാരി',
+            note: 'മനുഷ്യസമൂഹങ്ങളുടെ കൂട്ടായ ഏകോപനത്തെയും വളർച്ചയെയും കുറിച്ചുള്ള നിരീക്ഷണങ്ങൾ.'
+          },
+          tags: ['Socio-Technical Networks', 'History']
+        },
+        {
+          id: 'b5',
+          shelf: '2026',
+          height: 165,
+          width: 48,
+          color: '#be123c',
+          lean: 'lean-left',
+          en: {
+            title: 'Inverting the Pyramid',
+            author: 'Jonathan Wilson',
+            note: 'The evolution of football tactics viewed as shifting spatial geometries—from the 2-3-5 to modern positional play.'
+          },
+          ml: {
+            title: 'ഇൻവെർട്ടിംഗ് ദി പിരമിഡ്',
+            author: 'ജൊനാഥൻ വിൽസൺ',
+            note: 'ഫുട്ബോൾ തന്ത്രങ്ങളുടെയും കളിക്കളത്തിലെ ജ്യാമിതിയുടെയും പരിണാമചരിത്രം.'
+          },
+          tags: ['Football Tactics', 'Spatial Geometry']
+        },
+
+        // 2025 SHELF
+        {
+          id: 'b6',
+          shelf: '2025',
+          height: 154,
+          width: 44,
+          color: '#0f766e',
+          lean: '',
+          en: {
+            title: 'Sync: How Order Emerges from Chaos',
+            author: 'Steven Strogatz',
+            note: 'Coupled oscillators, Kuramoto transitions, and collective synchronization in nature.'
+          },
+          ml: {
+            title: 'സിങ്ക് (Sync)',
+            author: 'സ്റ്റീവൻ സ്ട്രോഗാറ്റ്സ്',
+            note: 'പ്രകൃതിയിലെ ക്രമരഹിതമായ വ്യവസ്ഥകളിൽ നിന്ന് താളാത്മകത ഉയർന്നുവരുന്നതിനെക്കുറിച്ചുള്ള പുസ്തകം.'
+          },
+          tags: ['Nonlinear Dynamics', 'Kuramoto Model', 'Synchronization']
+        },
+        {
+          id: 'b7',
+          shelf: '2025',
+          height: 146,
+          width: 42,
+          color: '#6d28d9',
+          lean: 'lean-right',
+          en: {
+            title: 'Randamoozham',
+            author: 'M. T. Vasudevan Nair',
+            note: 'Retelling the Mahabharata through Bhima’s grounded, deeply human perspective.'
+          },
+          ml: {
+            title: 'രണ്ടാമൂഴം',
+            author: 'എം. ടി. വാസുദേവൻ നായർ',
+            note: 'ഭീമന്റെ കാഴ്ചപ്പാടിലൂടെ മഹാഭാരതത്തെ പുനർവായിക്കുന്ന എം.ടി.യുടെ ക്ലാസിക് കൃതി.'
+          },
+          tags: ['Malayalam Literature', 'Classics']
+        },
+        {
+          id: 'b8',
+          shelf: '2025',
+          height: 160,
+          width: 45,
+          color: '#334155',
+          lean: '',
+          en: {
+            title: 'The Black Swan',
+            author: 'Nassim Nicholas Taleb',
+            note: 'Fat tails, extreme events, and why Gaussian assumptions fail in financial time series.'
+          },
+          ml: {
+            title: 'ദി ബ്ലാക്ക് സ്വാൻ',
+            author: 'നസീം നിക്കോളാസ് തലേബ്',
+            note: 'സാമ്പത്തിക വിപണികളിലെ അപ്രതീക്ഷിത പ്രതിഭാസങ്ങളും സാധ്യതാ സിദ്ധാന്തവും.'
+          },
+          tags: ['Quantitative Finance', 'Fat Tails', 'Risk']
+        }
+      ];
+
+      let selectedBookId = BOOKS_DATA[0].id;
+
+      function renderShelves() {
+        const root = document.getElementById('bookcase-root');
+        root.innerHTML = '';
+
+        // Group books into 'now' followed by descending years
+        const years = [...new Set(BOOKS_DATA.filter(b => b.shelf !== 'now').map(b => b.shelf))].sort((a, b) => b.localeCompare(a));
+        const shelfKeys = ['now', ...years];
+
+        shelfKeys.forEach((key, idx) => {
+          const books = BOOKS_DATA.filter(b => b.shelf === key);
+          const unit = document.createElement('section');
+          unit.className = 'shelf-unit ' + (key === 'now' ? 'shelf-now' : (idx % 2 === 1 ? 'shelf-year-odd' : 'shelf-year-even'));
+
+          const labelRow = document.createElement('div');
+          labelRow.className = 'shelf-label-row';
+
+          const tag = document.createElement('div');
+          tag.className = 'shelf-tag';
+          if (key === 'now') {
+            tag.innerHTML = `<span class="pulse-dot"></span> ${currentLang === 'en' ? 'Currently Reading' : 'ഇപ്പോൾ വായിക്കുന്നത്'}`;
+          } else {
+            tag.textContent = currentLang === 'en' ? `Read in ${key}` : `${key}-ൽ വായിച്ചവ`;
+          }
+
+          const countBadge = document.createElement('span');
+          countBadge.style.fontSize = '0.78rem';
+          countBadge.style.color = 'var(--muted)';
+          countBadge.textContent = `${books.length} ${books.length === 1 ? 'book' : 'books'}`;
+
+          labelRow.appendChild(tag);
+          labelRow.appendChild(countBadge);
+          unit.appendChild(labelRow);
+
+          const spinesRow = document.createElement('div');
+          spinesRow.className = 'spines-row';
+
+          books.forEach(book => {
+            const spine = document.createElement('div');
+            spine.className = `book-spine ${book.lean} ${book.id === selectedBookId ? 'selected' : ''}`;
+            spine.style.height = `${book.height}px`;
+            spine.style.width = `${book.width}px`;
+            spine.style.backgroundColor = book.color;
+            if (currentLang === 'ml') spine.setAttribute('lang', 'ml');
+
+            const titleSpan = document.createElement('span');
+            titleSpan.className = 'spine-title';
+            titleSpan.textContent = book[currentLang].title;
+
+            const dot = document.createElement('span');
+            dot.className = 'spine-dot';
+
+            spine.appendChild(titleSpan);
+            spine.appendChild(dot);
+
+            spine.addEventListener('click', () => {
+              selectedBookId = book.id;
+              renderShelves();
+              updateInspector(book);
+            });
+
+            spinesRow.appendChild(spine);
+          });
+
+          const plank = document.createElement('div');
+          plank.className = 'shelf-plank';
+
+          unit.appendChild(spinesRow);
+          unit.appendChild(plank);
+          root.appendChild(unit);
+        });
+      }
+
+      function updateInspector(book) {
+        const content = book[currentLang];
+        const titleEl = document.getElementById('ins-title');
+        const authorEl = document.getElementById('ins-author');
+        const statusEl = document.getElementById('ins-status');
+        const noteEl = document.getElementById('ins-note');
+        const tagsEl = document.getElementById('ins-tags');
+
+        titleEl.textContent = content.title;
+        authorEl.textContent = content.author;
+        noteEl.textContent = content.note;
+
+        if (currentLang === 'ml') {
+          titleEl.setAttribute('lang', 'ml');
+          authorEl.setAttribute('lang', 'ml');
+          noteEl.setAttribute('lang', 'ml');
+        } else {
+          titleEl.removeAttribute('lang');
+          authorEl.removeAttribute('lang');
+          noteEl.removeAttribute('lang');
+        }
+
+        statusEl.textContent = book.shelf === 'now'
+          ? (currentLang === 'en' ? 'Currently Reading' : 'ഇപ്പോൾ വായിക്കുന്നു')
+          : `${book.shelf}`;
+
+        tagsEl.innerHTML = '';
+        book.tags.forEach(t => {
+          const span = document.createElement('span');
+          span.className = 'tag';
+          span.textContent = t;
+          tagsEl.appendChild(span);
+        });
+      }
+
+      // Language Switchers
+      const btnEn = document.getElementById('lang-en');
+      const btnMl = document.getElementById('lang-ml');
+      const heading = document.getElementById('page-heading');
+      const subheading = document.getElementById('page-subheading');
+
+      btnEn.addEventListener('click', () => {
+        currentLang = 'en';
+        btnEn.classList.add('active');
+        btnMl.classList.remove('active');
+        heading.removeAttribute('lang');
+        subheading.removeAttribute('lang');
+        heading.textContent = 'Reading Shelf';
+        subheading.textContent = 'Click any spine on the shelf to inspect notes, marginalia, and shared ideas.';
+        renderShelves();
+        const activeBook = BOOKS_DATA.find(b => b.id === selectedBookId);
+        if (activeBook) updateInspector(activeBook);
+      });
+
+      btnMl.addEventListener('click', () => {
+        currentLang = 'ml';
+        btnMl.classList.add('active');
+        btnEn.classList.remove('active');
+        heading.setAttribute('lang', 'ml');
+        subheading.setAttribute('lang', 'ml');
+        heading.textContent = 'വായനാമുറി';
+        subheading.textContent = 'കുറിപ്പുകളും ആശയങ്ങളും വായിക്കാൻ ഏതെങ്കിലും പുസ്തകത്തിൽ ക്ലിക്ക് ചെയ്യുക.';
+        renderShelves();
+        const activeBook = BOOKS_DATA.find(b => b.id === selectedBookId);
+        if (activeBook) updateInspector(activeBook);
+      });
+
+      renderShelves();
+      updateInspector(BOOKS_DATA[0]);
+    })();
+  </script>
+</body>
+</html>
