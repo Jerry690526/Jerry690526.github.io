@@ -3,13 +3,92 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jerry Jones David | About</title>
+  <title>Jerry Jones David | Complex Systems & Network Science</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Poincaré Disk Navigator Styling */
+    .poincare-section {
+      margin-bottom: 2.75rem;
+    }
+
+    .poincare-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: radial-gradient(circle at center, rgba(0, 119, 204, 0.04) 0%, transparent 72%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem 1rem 1.25rem;
+      position: relative;
+    }
+
+    #poincare-svg {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      overflow: visible;
+    }
+
+    #poincare-svg:active {
+      cursor: grabbing;
+    }
+
+    .poincare-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 440px;
+      margin-top: 0.75rem;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .poincare-caption {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .reset-disk-btn {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--badge-bg);
+      color: var(--heading);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s;
+    }
+
+    .reset-disk-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .disk-node {
+      cursor: pointer;
+    }
+
+    .disk-node circle.node-core {
+      transition: stroke-width 0.15s;
+    }
+
+    .disk-node:hover circle.node-core {
+      stroke-width: 3px;
+    }
+  </style>
 </head>
 <body>
 
-  <!-- Top Navigation -->
+  <!-- Plain Top Navigation Fallback (Keeps Playground & Books exclusive to the Poincaré disk) -->
   <header class="topbar">
     <div class="topbar-inner">
       <a href="index.html" class="site-title">Jerry Jones David</a>
@@ -18,10 +97,10 @@
         <a href="education.html">Education</a>
         <a href="publications.html">Publications</a>
         <a href="projects.html">Projects</a>
-      <button id="theme-btn" title="Toggle Dark/Light Theme">
-        <i class="fa-solid fa-sun"></i>
-      </button>
-    </nav>
+        <button id="theme-btn" title="Toggle Dark/Light Theme">
+          <i class="fa-solid fa-sun"></i>
+        </button>
+      </nav>
     </div>
   </header>
 
@@ -32,7 +111,7 @@
     <aside class="sidebar">
       <img src="avatar.jpg" alt="Jerry Jones David" class="avatar" onerror="this.src='https://github.com/Jerry690526.png'" />
       <div class="author-name">Jerry Jones David</div>
-      <div class="author-bio">Complex Systems &amp; Network Science</div>
+      <div class="author-bio">Complex Systems &amp; Network Science &mdash; inferring higher-order interactions and latent geometry from time series.</div>
 
       <ul class="social-list">
         <li><i class="fa-solid fa-location-dot"></i> Indore / Kerala, India</li>
@@ -45,17 +124,31 @@
 
     <!-- Right Content -->
     <main class="main-content">
+      
+      <!-- POINCARÉ DISK HYPERBOLIC NAVIGATOR -->
+      <section class="poincare-section" aria-label="Hyperbolic Site Navigator">
+        <div class="poincare-wrapper">
+          <svg id="poincare-svg" viewBox="-230 -230 460 460"></svg>
+          <div class="poincare-controls">
+            <div class="poincare-caption">
+              <strong>Poincaré Disk Navigator:</strong> Drag to apply a Möbius isometry in $\mathbb{H}^2$ and bring nodes toward the origin; click any node to open it (including hidden <em>Playground</em> &amp; <em>Books</em> spaces).
+            </div>
+            <button id="reset-disk" class="reset-disk-btn" title="Recenter origin">Recenter</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESEARCH SUMMARY -->
       <section id="about">
-        <h1>About</h1>
+        <h1>About me</h1>
         <h2>Research Summary</h2>
         <p>
-          I am a final-year Ph.D. candidate in Physics (thesis submitted) at the <strong>Indian Institute of Technology (IIT) Indore</strong>, developing mathematical and statistical methods to infer and analyze interaction structures in multivariate time series, applied so far to financial markets.
+          I am a physicist (Ph.D. thesis submitted at <strong>IIT Indore</strong>) working at the intersection of complex systems, network science, and information theory. My research focuses on inferring pairwise and higher-order (polyadic) interactions from multivariate time series and analyzing the resulting hypergraphs through community detection, discrete curvature, and spectral methods.
         </p>
         <p>
-          My work spans information-theoretic inference of pairwise and higher-order (polyadic) interactions, geometric and spectral analysis of inferred networks, and community detection in hypergraphs. Currently, I am investigating latent-space embeddings of higher-order networks. I look forward to using the expertise gained so far in other disciplines too. I am particularly interested in social systems(scaling of demographic indicators). 
+          Currently, I am investigating latent-space hyperbolic and curved embeddings of higher-order networks to uncover the geometric principles governing complex relational data. Beyond financial markets, I am interested in applying these frameworks to neural dynamics, climate systems, and socio-technical networks.
         </p>
-        </p>
-          Also, being an avid football fan, I tinker around with event and tracking data(publicly available) trying to apply my own set of measures and methods for probing the beautiful game.
+
         <div class="tags">
           <span class="tag">Network Inference</span>
           <span class="tag">Higher-Order Interactions</span>
@@ -67,11 +160,11 @@
         </div>
       </section>
 
-    
     </main>
 
   </div>
 
+  <!-- Theme Persistence Script -->
   <script>
     const btn = document.getElementById('theme-btn');
     const icon = btn.querySelector('i');
@@ -86,6 +179,263 @@
       localStorage.setItem('theme', next);
       icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
     });
+  </script>
+
+  <!-- POINCARÉ DISK MÖBIUS NAVIGATOR SCRIPT -->
+  <script>
+    (function () {
+      const svg = document.getElementById('poincare-svg');
+      const NS = 'http://www.w3.org/2000/svg';
+      const R = 205; // Disk radius in SVG units
+
+      // Complex arithmetic helpers for z = { re, im }
+      const cAdd = (a, b) => ({ re: a.re + b.re, im: a.im + b.im });
+      const cSub = (a, b) => ({ re: a.re - b.re, im: a.im - b.im });
+      const cMul = (a, b) => ({ re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re });
+      const cConj = (a) => ({ re: a.re, im: -a.im });
+      const cAbs2 = (a) => a.re * a.re + a.im * a.im;
+      const cDiv = (a, b) => {
+        const d = cAbs2(b) || 1e-12;
+        return { re: (a.re * b.re + a.im * b.im) / d, im: (a.im * b.re - a.re * b.im) / d };
+      };
+
+      // Möbius transformation preserving the unit disk: T_a(z) = (z - a) / (1 - conj(a)*z)
+      function mobius(z, a) {
+        const num = cSub(z, a);
+        const den = cSub({ re: 1, im: 0 }, cMul(cConj(a), z));
+        return cDiv(num, den);
+      }
+
+      // Inverse Möbius map: T_{-a}(w) = (w + a) / (1 + conj(a)*w)
+      function invMobius(w, a) {
+        return mobius(w, { re: -a.re, im: -a.im });
+      }
+
+      // Compute SVG path for exact hyperbolic geodesic between two points u, v inside the unit disk
+      function geodesicPath(u, v) {
+        const x1 = u.re * R, y1 = u.im * R;
+        const x2 = v.re * R, y2 = v.im * R;
+        const cross = u.re * v.im - u.im * v.re;
+
+        // If nearly collinear with the origin, geodesic is a Euclidean straight line
+        if (Math.abs(cross) < 1e-3) {
+          return `M ${x1.toFixed(2)} ${y1.toFixed(2)} L ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+        }
+
+        // Circle orthogonal to unit circle passing through u and v
+        const u2 = cAbs2(u), v2 = cAbs2(v);
+        const det = 2 * cross;
+        const cx = ((u2 + 1) * v.im - (v2 + 1) * u.im) / det;
+        const cy = ((v2 + 1) * u.re - (u2 + 1) * v.re) / det;
+        const radius = Math.hypot(cx - u.re, cy - u.im) * R;
+        const sweep = cross > 0 ? 0 : 1;
+
+        return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${radius.toFixed(2)} ${radius.toFixed(2)} 0 0 ${sweep} ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+      }
+
+      // Initial hyperbolic coordinates inside unit disk (|z| < 1)
+      const initialNodes = [
+        { id: 'about', label: 'About', url: '#about', z: { re: 0.0, im: 0.0 }, secret: false },
+        { id: 'publications', label: 'Publications', url: 'publications.html', z: { re: 0.44, im: -0.26 }, secret: false },
+        { id: 'projects', label: 'Projects', url: 'projects.html', z: { re: 0.44, im: 0.28 }, secret: false },
+        { id: 'education', label: 'Education', url: 'education.html', z: { re: -0.45, im: -0.25 }, secret: false },
+        { id: 'playground', label: 'Playground ✦', url: 'playground.html', z: { re: -0.42, im: 0.34 }, secret: true },
+        { id: 'books', label: 'Books ✦', url: 'books.html', z: { re: 0.02, im: 0.54 }, secret: true }
+      ];
+
+      // Hyperbolic graph edges (geodesic web)
+      const edges = [
+        ['about', 'publications'],
+        ['about', 'projects'],
+        ['about', 'education'],
+        ['about', 'playground'],
+        ['about', 'books'],
+        ['publications', 'projects'],
+        ['projects', 'playground'],
+        ['education', 'publications'],
+        ['playground', 'books'],
+        ['education', 'books']
+      ];
+
+      // Subtle concentric hyperbolic horocycles / distance rings for Escher-like depth
+      const ringRadii = [0.35, 0.65, 0.86, 1.0];
+      ringRadii.forEach((rFrac, idx) => {
+        const circle = document.createElementNS(NS, 'circle');
+        circle.setAttribute('cx', 0);
+        circle.setAttribute('cy', 0);
+        circle.setAttribute('r', (rFrac * R).toFixed(1));
+        circle.setAttribute('fill', 'none');
+        circle.setAttribute('stroke', idx === 3 ? 'var(--accent)' : 'var(--border)');
+        circle.setAttribute('stroke-width', idx === 3 ? '2' : '1');
+        if (idx < 3) circle.setAttribute('stroke-dasharray', '3,4');
+        svg.appendChild(circle);
+      });
+
+      const edgeGroup = document.createElementNS(NS, 'g');
+      const nodeGroup = document.createElementNS(NS, 'g');
+      svg.appendChild(edgeGroup);
+      svg.appendChild(nodeGroup);
+
+      // Current focus offset a in the unit disk (so rendered position is T_a(z_0))
+      let focus = { re: 0, im: 0 };
+
+      // Create edge path elements
+      const edgeEls = edges.map(([src, dst]) => {
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'var(--accent)');
+        path.setAttribute('stroke-opacity', '0.32');
+        path.setAttribute('stroke-width', '1.4');
+        edgeGroup.appendChild(path);
+        return { src, dst, el: path };
+      });
+
+      // Create node SVG groups
+      const nodeEls = initialNodes.map(n => {
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('class', 'disk-node');
+
+        // Outer halo for secret/discoverable nodes (Playground & Books)
+        const halo = document.createElementNS(NS, 'circle');
+        halo.setAttribute('fill', 'none');
+        halo.setAttribute('stroke', n.secret ? '#eab308' : 'var(--accent)');
+        halo.setAttribute('stroke-width', n.secret ? '1.5' : '1');
+        halo.setAttribute('stroke-opacity', n.secret ? '0.65' : '0.25');
+
+        const core = document.createElementNS(NS, 'circle');
+        core.setAttribute('class', 'node-core');
+        core.setAttribute('fill', n.secret ? '#d97706' : 'var(--accent)');
+        core.setAttribute('stroke', 'var(--bg)');
+        core.setAttribute('stroke-width', '2');
+
+        const label = document.createElementNS(NS, 'text');
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('font-weight', '600');
+        label.setAttribute('fill', 'var(--heading)');
+        label.textContent = n.label;
+
+        g.appendChild(halo);
+        g.appendChild(core);
+        g.appendChild(label);
+        nodeGroup.appendChild(g);
+
+        // Navigate on click (only if not dragging)
+        g.addEventListener('click', (e) => {
+          if (wasDragged) return;
+          e.stopPropagation();
+          if (n.url.startsWith('#')) {
+            document.querySelector(n.url)?.scrollIntoView({ behavior: 'smooth' });
+          } else {
+            window.location.href = n.url;
+          }
+        });
+
+        return { data: n, g, halo, core, label };
+      });
+
+      function render() {
+        const posMap = new Map();
+
+        nodeEls.forEach(item => {
+          const w = mobius(item.data.z, focus);
+          posMap.set(item.data.id, w);
+
+          const px = w.re * R;
+          const py = w.im * R;
+          const r2 = cAbs2(w);
+
+          // Conformal scaling factor in Poincaré disk: (1 - |w|^2)
+          const conformal = Math.max(0.28, 1 - 0.72 * r2);
+          const nodeRadius = 15 * conformal;
+          const fontSize = Math.max(9.5, 13 * conformal);
+
+          item.g.setAttribute('transform', `translate(${px.toFixed(2)}, ${py.toFixed(2)})`);
+          item.core.setAttribute('r', nodeRadius.toFixed(2));
+          item.halo.setAttribute('r', (nodeRadius + 4.5 * conformal).toFixed(2));
+          item.label.setAttribute('y', (nodeRadius + fontSize + 2).toFixed(2));
+          item.label.setAttribute('font-size', `${fontSize.toFixed(1)}px`);
+          item.label.setAttribute('opacity', Math.max(0.45, conformal).toFixed(2));
+        });
+
+        edgeEls.forEach(edge => {
+          const u = posMap.get(edge.src);
+          const v = posMap.get(edge.dst);
+          if (u && v) {
+            edge.el.setAttribute('d', geodesicPath(u, v));
+          }
+        });
+      }
+
+      // Pointer drag handling (Möbius translation)
+      let isDragging = false;
+      let wasDragged = false;
+      let dragStartMouse = null;
+      let dragStartFocus = null;
+
+      function clientToDisk(evt) {
+        const rect = svg.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        const x = ((clientX - rect.left) / rect.width) * 460 - 230;
+        const y = ((clientY - rect.top) / rect.height) * 460 - 230;
+        return { re: x / R, im: y / R };
+      }
+
+      svg.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        wasDragged = false;
+        dragStartMouse = clientToDisk(e);
+        dragStartFocus = { ...focus };
+        svg.setPointerCapture(e.pointerId);
+      });
+
+      svg.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const curr = clientToDisk(e);
+        const delta = cSub(curr, dragStartMouse);
+        if (Math.hypot(delta.re, delta.im) > 0.015) {
+          wasDragged = true;
+        }
+
+        // Compose inverse shift with starting focus so dragged point tracks cursor naturally
+        const shift = { re: -delta.re * 0.85, im: -delta.im * 0.85 };
+        let nextFocus = invMobius(shift, dragStartFocus);
+
+        // Clamp |focus| <= 0.86 so boundary singularity never clips nodes completely off-disk
+        const mag = Math.hypot(nextFocus.re, nextFocus.im);
+        if (mag > 0.86) {
+          nextFocus = { re: (nextFocus.re / mag) * 0.86, im: (nextFocus.im / mag) * 0.86 };
+        }
+
+        focus = nextFocus;
+        render();
+      });
+
+      svg.addEventListener('pointerup', (e) => {
+        isDragging = false;
+        svg.releasePointerCapture(e.pointerId);
+      });
+
+      // Smooth animated recenter button
+      document.getElementById('reset-disk').addEventListener('click', () => {
+        const start = { ...focus };
+        const t0 = performance.now();
+        const duration = 350;
+        function step(now) {
+          const t = Math.min(1, (now - t0) / duration);
+          const ease = 1 - Math.pow(1 - t, 3);
+          focus = {
+            re: start.re * (1 - ease),
+            im: start.im * (1 - ease)
+          };
+          render();
+          if (t < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+
+      render();
+    })();
   </script>
 </body>
 </html>
