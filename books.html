@@ -3,15 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jerry Jones David | Bookshelf</title>
+  <title>Jerry Jones David | Reading Tree</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <!-- Malayalam Editorial Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script src="https://d3js.org/d3.v7.min.js"></script>
   <style>
-    /* Bilingual Font Support */
     [lang="ml"] {
       font-family: 'Manjari', 'Noto Sans Malayalam', sans-serif;
       line-height: 1.75;
@@ -23,7 +22,14 @@
       align-items: flex-end;
       flex-wrap: wrap;
       gap: 1rem;
-      margin-bottom: 1.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .controls-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
     }
 
     .lang-toggle {
@@ -35,8 +41,8 @@
     }
 
     .lang-btn {
-      padding: 0.45rem 0.95rem;
-      font-size: 0.86rem;
+      padding: 0.42rem 0.9rem;
+      font-size: 0.85rem;
       font-weight: 600;
       border: none;
       background: transparent;
@@ -46,164 +52,102 @@
     }
 
     .lang-btn.active {
-      background: var(--accent);
+      background: #2d6a4f;
       color: #ffffff;
     }
 
-    /* Weird-Shaped Asymmetrical Architectural Bookshelf */
-    .weird-bookcase {
-      display: flex;
-      flex-direction: column;
-      gap: 2.25rem;
-    }
-
-    .shelf-unit {
-      position: relative;
-      background: var(--badge-bg);
-      border: 1.5px solid var(--border);
-      padding: 1.35rem 1.5rem 0;
-      transition: border-color 0.2s;
-    }
-
-    /* Asymmetrical / Angled Geometric Shelf Silhouettes */
-    .shelf-now {
-      border-color: var(--accent);
-      border-radius: 22px 6px 26px 8px;
-      clip-path: polygon(0 0, 100% 2%, 99% 100%, 1% 98%);
-      background: linear-gradient(135deg, rgba(0, 119, 204, 0.06) 0%, var(--badge-bg) 75%);
-    }
-
-    .shelf-year-odd {
-      width: 94%;
-      margin-left: 0;
-      border-radius: 6px 24px 8px 18px;
-      clip-path: polygon(0 1%, 98% 0, 100% 99%, 1% 100%);
-    }
-
-    .shelf-year-even {
-      width: 94%;
-      margin-left: auto;
-      border-radius: 24px 6px 18px 8px;
-      clip-path: polygon(2% 0, 100% 2%, 99% 100%, 0 98%);
-    }
-
-    .shelf-label-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.1rem;
-    }
-
-    .shelf-tag {
+    .clear-filter-btn {
+      padding: 0.42rem 0.85rem;
       font-size: 0.82rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid #d4a373;
+      background: rgba(212, 163, 115, 0.14);
       color: var(--heading);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    .shelf-now .shelf-tag {
-      color: var(--accent);
+    .clear-filter-btn:hover {
+      background: rgba(212, 163, 115, 0.28);
     }
 
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      display: inline-block;
-      animation: pulse 1.8s infinite;
-    }
-
-    @keyframes pulse {
-      0% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(1.3); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-
-    /* Book Spines Row resting on wooden/architectural plank */
-    .spines-row {
-      display: flex;
-      align-items: flex-end;
-      gap: 0.65rem;
-      min-height: 175px;
-      padding: 0.5rem 0.5rem 0;
-      overflow-x: auto;
-    }
-
-    .shelf-plank {
-      height: 10px;
-      margin: 0 -1.5rem;
-      background: linear-gradient(90deg, var(--border), var(--muted), var(--border));
-      opacity: 0.45;
-    }
-
-    /* Individual Book Spine */
-    .book-spine {
+    .tree-canvas-card {
       position: relative;
-      width: 44px;
-      border-radius: 4px 4px 2px 2px;
-      padding: 0.65rem 0.25rem;
+      border-radius: 16px;
+      border: 1.5px solid #d4a373;
+      background: radial-gradient(circle at 50% 42%, #fffdf9 0%, #f5ebe0 68%, #ebd9c3 100%);
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(92, 58, 33, 0.10);
+    }
+
+    [data-theme="dark"] .tree-canvas-card {
+      border-color: #5c3a21;
+      background: radial-gradient(circle at 50% 42%, #1e261f 0%, #141a15 70%, #0e130f 100%);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    #tree-network-svg {
+      width: 100%;
+      height: 680px;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #tree-network-svg:active {
+      cursor: grabbing;
+    }
+
+    .tree-legend {
       display: flex;
-      flex-direction: column;
       justify-content: space-between;
       align-items: center;
-      cursor: pointer;
-      color: #ffffff;
-      box-shadow: -2px 0 6px rgba(0, 0, 0, 0.14);
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s;
-      flex-shrink: 0;
-      user-select: none;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.75rem 1.25rem;
+      border-top: 1px solid rgba(140, 83, 39, 0.2);
+      background: rgba(255, 252, 245, 0.78);
+      font-size: 0.82rem;
+      color: #4a3525;
     }
 
-    /* Subtle organic tilt for leaning books */
-    .book-spine.lean-left {
-      transform: rotate(-4deg);
-      margin-right: 4px;
+    [data-theme="dark"] .tree-legend {
+      background: rgba(20, 26, 21, 0.88);
+      color: #d6cfc2;
+      border-top-color: rgba(212, 163, 115, 0.18);
     }
 
-    .book-spine.lean-right {
-      transform: rotate(3.5deg);
-      margin-left: 4px;
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+      flex-wrap: wrap;
     }
 
-    .book-spine:hover,
-    .book-spine.selected {
-      transform: translateY(-12px) rotate(0deg) scale(1.03);
-      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
-      z-index: 5;
+    .legend-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      margin-right: 0.35rem;
+      vertical-align: middle;
     }
 
-    .spine-title {
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-      font-size: 0.78rem;
+    .active-selection-badge {
       font-weight: 700;
-      letter-spacing: 0.02em;
-      max-height: 120px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      color: #9c4221;
     }
 
-    .spine-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.75);
-      margin-top: 0.4rem;
+    [data-theme="dark"] .active-selection-badge {
+      color: #fbbf24;
     }
 
-    /* Book Detail / Marginalia Reader Panel */
     .book-inspector {
-      margin-top: 2rem;
-      padding: 1.5rem;
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 10px;
+      margin-top: 1.75rem;
+      padding: 1.4rem 1.6rem;
+      border: 1px solid #d4a373;
+      border-left: 5px solid #2d6a4f;
+      border-radius: 12px;
       background: var(--bg);
       transition: all 0.2s ease;
     }
@@ -214,11 +158,11 @@
       align-items: flex-start;
       flex-wrap: wrap;
       gap: 0.75rem;
-      margin-bottom: 0.65rem;
+      margin-bottom: 0.5rem;
     }
 
     .inspector-title {
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 700;
       color: var(--heading);
     }
@@ -229,20 +173,26 @@
       margin-top: 0.15rem;
     }
 
-    .inspector-status {
+    .inspector-pills {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .meta-pill {
       font-size: 0.78rem;
       font-weight: 700;
-      padding: 0.2rem 0.6rem;
+      padding: 0.22rem 0.65rem;
       border-radius: 999px;
-      background: var(--badge-bg);
-      color: var(--accent);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(140, 83, 39, 0.3);
+      background: rgba(212, 163, 115, 0.15);
+      color: var(--heading);
     }
 
     .inspector-note {
       font-size: 0.95rem;
       color: var(--text);
-      margin: 0.85rem 0 1rem;
+      margin: 0.8rem 0 0.95rem;
       line-height: 1.65;
     }
 
@@ -252,19 +202,18 @@
       gap: 0.4rem;
     }
 
-    @media (max-width: 768px) {
-      .shelf-year-odd, .shelf-year-even {
-        width: 100%;
-      }
-      .shelf-now, .shelf-year-odd, .shelf-year-even {
-        clip-path: none;
-      }
+    .node-group {
+      cursor: pointer;
+      transition: opacity 0.25s ease;
+    }
+
+    .branch-link {
+      transition: stroke-opacity 0.25s ease, stroke-width 0.25s ease, stroke 0.25s ease;
     }
   </style>
 </head>
 <body>
 
-  <!-- Plain Top Navigation (Keeps Playground & Books exclusive to Poincaré discovery) -->
   <header class="topbar">
     <div class="topbar-inner">
       <a href="index.html" class="site-title">Jerry Jones David</a>
@@ -280,10 +229,7 @@
     </div>
   </header>
 
-  <!-- Main Two-Column Container -->
   <div class="page-wrapper">
-    
-    <!-- Left Sidebar -->
     <aside class="sidebar">
       <img src="avatar.jpg" alt="Jerry Jones David" class="avatar" onerror="this.src='https://github.com/Jerry690526.png'" />
       <div class="author-name">Jerry Jones David</div>
@@ -298,45 +244,53 @@
       </ul>
     </aside>
 
-    <!-- Right Content -->
     <main class="main-content">
       <div class="shelf-header-bar">
         <div>
-          <h1 style="margin-bottom: 0.35rem;" id="page-heading">Reading Shelf</h1>
-          <p style="margin-bottom: 0; color: var(--muted); font-size: 0.94rem;" id="page-subheading">
-            Click any spine on the shelf to inspect notes, marginalia, and shared ideas.
+          <h1 style="margin-bottom: 0.3rem;" id="page-heading">Tripartite Reading Tree</h1>
+          <p style="margin-bottom: 0; color: var(--muted); font-size: 0.93rem;" id="page-subheading">
+            Click any <strong>Era</strong> (trunk) or <strong>Genre</strong> (bough) to illuminate connected book leaves, or click a <strong>Book</strong> leaf to inspect notes.
           </p>
         </div>
 
-        <!-- English / Malayalam Toggle -->
-        <div class="lang-toggle" role="group" aria-label="Language toggle">
-          <button class="lang-btn active" id="lang-en">English</button>
-          <button class="lang-btn" id="lang-ml" lang="ml">മലയാളം</button>
+        <div class="controls-cluster">
+          <button class="clear-filter-btn" id="btn-reset-tree">Show Full Canopy (54)</button>
+          <div class="lang-toggle" role="group" aria-label="Language toggle">
+            <button class="lang-btn active" id="lang-en">English</button>
+            <button class="lang-btn" id="lang-ml" lang="ml">മലയാളം</button>
+          </div>
         </div>
       </div>
 
-      <!-- Asymmetrical Shelves Container -->
-      <div class="weird-bookcase" id="bookcase-root"></div>
+      <div class="tree-canvas-card">
+        <svg id="tree-network-svg" viewBox="0 0 900 680" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="tree-legend">
+          <div class="legend-items">
+            <span><i class="legend-dot" style="background: #8c5327; border-radius: 50%;"></i>Era (Trunk)</span>
+            <span><i class="legend-dot" style="background: #2d6a4f; border-radius: 2px 10px 2px 10px;"></i>Book (Leaf)</span>
+            <span><i class="legend-dot" style="background: #d97706; transform: rotate(45deg);"></i>Genre (Bough)</span>
+          </div>
+          <div class="active-selection-badge" id="active-filter-label">Showing: Full Canopy (54 books)</div>
+        </div>
+      </div>
 
-      <!-- Selected Book Marginalia Inspector -->
       <section class="book-inspector" id="book-inspector" aria-live="polite">
         <div class="inspector-top">
           <div>
-            <div class="inspector-title" id="ins-title">Select a book spine</div>
-            <div class="inspector-author" id="ins-author"></div>
+            <div class="inspector-title" id="ins-title">Cosmos</div>
+            <div class="inspector-author" id="ins-author">Carl Sagan</div>
           </div>
-          <span class="inspector-status" id="ins-status">Shelf</span>
+          <div class="inspector-pills">
+            <span class="meta-pill" id="ins-year">Before 2017</span>
+            <span class="meta-pill" id="ins-genre">Science, Math &amp; Sports</span>
+          </div>
         </div>
-        <div class="inspector-note" id="ins-note">
-          Click any book standing on the shelves above to read notes and thematic connections.
-        </div>
+        <div class="inspector-note" id="ins-note"></div>
         <div class="inspector-tags" id="ins-tags"></div>
       </section>
     </main>
-
   </div>
 
-  <!-- Theme Persistence Script -->
   <script>
     const btn = document.getElementById('theme-btn');
     const icon = btn.querySelector('i');
@@ -353,253 +307,573 @@
     });
   </script>
 
-  <!-- BILINGUAL BOOKSHELF DATA & RENDERER -->
   <script>
     (function () {
       let currentLang = 'en';
 
-      // Edit this array anytime to add your actual books, years, and Malayalam translations
-      const BOOKS_DATA = [
-        // CURRENTLY READING SHELF
+      const YEARS = [
+        { id: 'y-pre2017', key: 'pre2017', en: 'Before 2017', ml: '2017-ന് മുൻപ്', x: 225, y: 565 },
+        { id: 'y-2017-2024', key: '2017-2024', en: '2017 – 2024', ml: '2017 – 2024', x: 450, y: 595 },
+        { id: 'y-post2024', key: 'post2024', en: 'After 2024', ml: '2024-ന് ശേഷം', x: 675, y: 565 }
+      ];
+
+      const GENRES = [
+        { id: 'g-malayalam', key: 'malayalam', en: 'Malayalam Lit', ml: 'മലയാള സാഹിത്യം', x: 150, y: 105 },
+        { id: 'g-fiction', key: 'fiction', en: 'World & Indian Fiction', ml: 'ലോക-ഇന്ത്യൻ ഫിക്ഷൻ', x: 350, y: 72 },
+        { id: 'g-society', key: 'society', en: 'Philosophy, History & Society', ml: 'തത്ത്വചിന്ത & ചരിത്രം', x: 565, y: 72 },
+        { id: 'g-science', key: 'science', en: 'Science, Math & Sports', ml: 'ശാസ്ത്രം, ഗണിതം & സ്പോർട്സ്', x: 755, y: 112 }
+      ];
+
+      const BOOKS = [
+        // ==================== BEFORE 2017 (3) ====================
         {
-          id: 'b1',
-          shelf: 'now',
-          height: 162,
-          width: 46,
-          color: '#0369a1',
-          lean: '',
-          en: {
-            title: 'Scale',
-            author: 'Geoffrey West',
-            note: 'Exploring universal scaling laws across biological organisms, cities, and companies—a direct bridge between statistical physics and urban complexity.'
-          },
-          ml: {
-            title: 'സ്കെയിൽ (Scale)',
-            author: 'ജെഫ്രി വെസ്റ്റ്',
-            note: 'ജീവജാലങ്ങളിലും നഗരങ്ങളിലും കാണപ്പെടുന്ന സാർവത്രിക സ്കെയിലിംഗ് നിയമങ്ങളെക്കുറിച്ചുള്ള പഠനം.'
-          },
-          tags: ['Complex Systems', 'Urban Scaling', 'Statistical Physics']
+          id: 'b-cosmos', yearKey: 'pre2017', genreKey: 'science', leafColor: '#2d6a4f',
+          en: { title: 'Cosmos', author: 'Carl Sagan (Apr 2016)', note: '“Work of a genius… took me so long to get a hold of it.” A foundational spark in astrophysics and cosmic perspective.' },
+          ml: { title: 'കോസ്മോസ് (Cosmos)', author: 'കാൾ സാഗൻ (ഏപ്രിൽ 2016)', note: 'പ്രപഞ്ചശാസ്ത്രത്തെയും ശാസ്ത്രീയ കൗതുകത്തെയും കുറിച്ച് കാൾ സാഗൻ രചിച്ച ക്ലാസിക് കൃതി.' },
+          tags: ['Astrophysics', 'Popular Science', '2016']
         },
         {
-          id: 'b2',
-          shelf: 'now',
-          height: 148,
-          width: 42,
-          color: '#15803d',
-          lean: 'lean-right',
-          en: {
-            title: 'Khasakkinte Itihasam',
-            author: 'O. V. Vijayan',
-            note: 'Re-reading Vijayan’s masterpiece for its mythic geography, existential stillness, and rhythmic Malayalam prose.'
-          },
-          ml: {
-            title: 'ഖസാക്കിന്റെ ഇതിഹാസം',
-            author: 'ഒ. വി. വിജയൻ',
-            note: 'മിത്തുകളും ദാർശനികതയും ഇഴചേരുന്ന മലയാളത്തിലെ എക്കാലത്തെയും മികച്ച നോവൽ.'
-          },
-          tags: ['Malayalam Literature', 'Philosophy', 'Narrative']
+          id: 'b-govardhan', yearKey: 'pre2017', genreKey: 'malayalam', leafColor: '#40916c',
+          en: { title: 'Govardhante Yathrakal', author: 'Anand (Oct 2016)', note: 'Anand’s philosophical journey tracing history, power, and human resilience across India.' },
+          ml: { title: 'ഗോവർധന്റെ യാത്രകൾ', author: 'ആനന്ദ് (ഒക്ടോബർ 2016)', note: 'ചരിത്രത്തിലൂടെയും മനുഷ്യാവസ്ഥകളിലൂടെയുമുള്ള ഗോവർധന്റെ ദാർശനിക സഞ്ചാരം.' },
+          tags: ['Malayalam Literature', 'Anand', '2016']
+        },
+        {
+          id: 'b-padmarajan', yearKey: 'pre2017', genreKey: 'malayalam', leafColor: '#52796f',
+          en: { title: 'Ente Priyappetta Kathakal', author: 'P. Padmarajan (Oct 2016)', note: 'Padmarajan’s selected short stories—intimate, psychologically sharp portraits of human longing.' },
+          ml: { title: 'എന്റെ പ്രിയപ്പെട്ട കഥകൾ', author: 'പി. പത്മരാജൻ (ഒക്ടോബർ 2016)', note: 'പത്മരാജന്റെ തിരഞ്ഞെടുത്ത ചെറുകഥകളുടെ സമാഹാരം.' },
+          tags: ['Malayalam Short Stories', 'Padmarajan', '2016']
         },
 
-        // 2026 SHELF
+        // ==================== BETWEEN 2017 AND 2024 (14) ====================
         {
-          id: 'b3',
-          shelf: '2026',
-          height: 158,
-          width: 44,
-          color: '#b45309',
-          lean: '',
-          en: {
-            title: 'The Information',
-            author: 'James Gleick',
-            note: 'From talking drums to Shannon entropy—essential historical context for thinking about mutual information and higher-order synergy.'
-          },
-          ml: {
-            title: 'ദി ഇൻഫർമേഷൻ (The Information)',
-            author: 'ജെയിംസ് ഗ്ലീക്ക്',
-            note: 'ഷാനൻ എൻട്രോപ്പിയുടെയും വിവരസിദ്ധാന്തത്തിന്റെയും ചരിത്രപരമായ വികാസം.'
-          },
-          tags: ['Information Theory', 'Entropy', 'History of Science']
+          id: 'b-norwegian', yearKey: '2017-2024', genreKey: 'fiction', leafColor: '#3a5a40',
+          en: { title: 'Norwegian Wood', author: 'Haruki Murakami (Jan 2017)', note: 'Murakami’s melancholic coming-of-age novel of memory, loss, and quiet solitude in late-1960s Tokyo.' },
+          ml: { title: 'നോർവീജിയൻ വുഡ്', author: 'ഹരുകി മുറകാമി (ജനുവരി 2017)', note: 'ഓർമ്മകളുടെയും ഏകാന്തതയുടെയും പശ്ചാത്തലത്തിൽ മുറകാമി എഴുതിയ പ്രശസ്ത നോവൽ.' },
+          tags: ['Japanese Fiction', 'Murakami', '2017']
         },
         {
-          id: 'b4',
-          shelf: '2026',
-          height: 144,
-          width: 40,
-          color: '#4338ca',
-          lean: '',
-          en: {
-            title: 'Sapiens / Homo Deus (Notes on Networks)',
-            author: 'Yuval Noah Harari',
-            note: 'Read alongside network science work on how intersubjective stories scale human coordination.'
-          },
-          ml: {
-            title: 'സാപിയൻസ് (Sapiens)',
-            author: 'യുവാൽ നോവ ഹരാരി',
-            note: 'മനുഷ്യസമൂഹങ്ങളുടെ കൂട്ടായ ഏകോപനത്തെയും വളർച്ചയെയും കുറിച്ചുള്ള നിരീക്ഷണങ്ങൾ.'
-          },
-          tags: ['Socio-Technical Networks', 'History']
+          id: 'b-pedagogy', yearKey: '2017-2024', genreKey: 'society', leafColor: '#1b4332',
+          en: { title: 'Pedagogy of the Oppressed', author: 'Paulo Freire (Feb 2017)', note: '“So complex, but let me see what I can make out.” Critical pedagogy, dialogue, and liberation through education.' },
+          ml: { title: 'പെഡഗോഗി ഓഫ് ദി ഒപ്രസ്ഡ്', author: 'പൗലോ ഫ്രെയർ (ഫെബ്രുവരി 2017)', note: 'വിദ്യാഭ്യാസത്തെയും വിമോചനത്തെയും കുറിച്ചുള്ള പൗലോ ഫ്രെയറിന്റെ വിപ്ലവകരമായ ചിന്തകൾ.' },
+          tags: ['Critical Theory', 'Philosophy', '2017']
         },
         {
-          id: 'b5',
-          shelf: '2026',
-          height: 165,
-          width: 48,
-          color: '#be123c',
-          lean: 'lean-left',
-          en: {
-            title: 'Inverting the Pyramid',
-            author: 'Jonathan Wilson',
-            note: 'The evolution of football tactics viewed as shifting spatial geometries—from the 2-3-5 to modern positional play.'
-          },
-          ml: {
-            title: 'ഇൻവെർട്ടിംഗ് ദി പിരമിഡ്',
-            author: 'ജൊനാഥൻ വിൽസൺ',
-            note: 'ഫുട്ബോൾ തന്ത്രങ്ങളുടെയും കളിക്കളത്തിലെ ജ്യാമിതിയുടെയും പരിണാമചരിത്രം.'
-          },
-          tags: ['Football Tactics', 'Spatial Geometry']
+          id: 'b-udayadakal', yearKey: '2017-2024', genreKey: 'fiction', leafColor: '#588157',
+          en: { title: 'Udayadakal (The Broken Wings)', author: 'Khalil Gibran (Feb 2017)', note: 'Malayalam translation of Gibran’s poetic meditation on love, spiritual beauty, and social constraints.' },
+          ml: { title: 'ഉടയാടകൾ (The Broken Wings)', author: 'ഖലീൽ ജിബ്രാൻ (ഫെബ്രുവരി 2017)', note: 'ഖലീൽ ജിബ്രാന്റെ കാവ്യാത്മക നോവലിന്റെ മലയാള പരിഭാഷ.' },
+          tags: ['Poetic Fiction', 'Khalil Gibran', '2017']
+        },
+        {
+          id: 'b-tao', yearKey: '2017-2024', genreKey: 'science', leafColor: '#2d6a4f',
+          en: { title: 'The Tao of Physics', author: 'Fritjof Capra (Oct 2017)', note: '“The best science book I’ve read so far.” Parallels between quantum field theory, interconnectedness, and Eastern mysticism.' },
+          ml: { title: 'ദി താവോ ഓഫ് ഫിസിക്സ്', author: 'ഫ്രിറ്റ്ജോഫ് കാപ്ര (ഒക്ടോബർ 2017)', note: 'ആധുനിക ഭൗതികശാസ്ത്രവും പൗരസ്ത്യ ദർശനങ്ങളും തമ്മിലുള്ള സമാനതകൾ.' },
+          tags: ['Quantum Physics', 'Philosophy of Science', '2017']
+        },
+        {
+          id: 'b-soundaryam', yearKey: '2017-2024', genreKey: 'malayalam', leafColor: '#40916c',
+          en: { title: 'Soundaryam Veluppumayi Orudambadiyilum Oppuvechittilla', author: 'Kalpetta Narayanan (Mar 2018)', note: 'Sharp, poetic essays by Kalpetta Narayanan challenging conventional aesthetics.' },
+          ml: { title: 'സൗന്ദര്യം വെളുപ്പുമായി ഒരുടമ്പടിയിലും ഒപ്പുവെച്ചിട്ടില്ല', author: 'കൽപ്പറ്റ നാരായണൻ (മാർച്ച് 2018)', note: 'സൗന്ദര്യബോധത്തെയും സാഹിത്യത്തെയും കുറിച്ചുള്ള കൽപ്പറ്റ നാരായണന്റെ ലേഖനങ്ങൾ.' },
+          tags: ['Malayalam Essays', 'Aesthetics', '2018']
+        },
+        {
+          id: 'b-sapiens', yearKey: '2017-2024', genreKey: 'society', leafColor: '#344e41',
+          en: { title: 'Sapiens: A Brief History of Humankind', author: 'Yuval Noah Harari (May 2018)', note: '“Journey of the most dominant species on earth; from an ordinary being at the middle of the food chain…”' },
+          ml: { title: 'സാപിയൻസ് (Sapiens)', author: 'യുവാൽ നോവ ഹരാരി (മെയ് 2018)', note: 'മനുഷ്യരാശിയുടെ പരിണാമത്തിന്റെയും കൂട്ടായ്മയുടെയും ചരിത്രം.' },
+          tags: ['Anthropology', 'History', '2018']
+        },
+        {
+          id: 'b-kundera', yearKey: '2017-2024', genreKey: 'fiction', leafColor: '#2d6a4f',
+          en: { title: 'The Unbearable Lightness of Being', author: 'Milan Kundera (Jul 2018)', note: '“Metaphors are dangerous. Love begins with a metaphor.” Kundera’s philosophical novel set against the Prague Spring.' },
+          ml: { title: 'ദി അൺബെയറബിൾ ലൈറ്റ്നസ് ഓഫ് ബീയിംഗ്', author: 'മിലൻ കുന്ദേര (ജൂലൈ 2018)', note: 'പ്രാഗ് വസന്തത്തിന്റെ പശ്ചാത്തലത്തിൽ മിലൻ കുന്ദേര എഴുതിയ ദാർശനിക നോവൽ.' },
+          tags: ['European Fiction', 'Milan Kundera', '2018']
+        },
+        {
+          id: 'b-argumentative', yearKey: '2017-2024', genreKey: 'society', leafColor: '#52796f',
+          en: { title: 'The Argumentative Indian', author: 'Amartya Sen (Sep 2019)', note: 'Essays on India’s long tradition of public reasoning, heterodoxy, and intellectual pluralism.' },
+          ml: { title: 'ദി ആർഗ്യുമെന്റേറ്റീവ് ഇന്ത്യൻ', author: 'അമർത്യ സെൻ (സെപ്റ്റംബർ 2019)', note: 'ഇന്ത്യൻ ചരിത്രത്തിലെ സംവാദപരമ്പര്യത്തെയും ബഹുസ്വരതയെയും കുറിച്ചുള്ള അമർത്യ സെന്നിന്റെ ലേഖനങ്ങൾ.' },
+          tags: ['History & Culture', 'Amartya Sen', '2019']
+        },
+        {
+          id: 'b-turningpoint', yearKey: '2017-2024', genreKey: 'science', leafColor: '#3a5a40',
+          en: { title: 'The Turning Point: Science, Society, and the Rising Culture', author: 'Fritjof Capra (Jan 2020)', note: 'Moving from mechanistic Cartesian reductionism toward systems thinking and holistic science.' },
+          ml: { title: 'ദി ടേണിംഗ് പോയിന്റ്', author: 'ഫ്രിറ്റ്ജോഫ് കാപ്ര (ജനുവരി 2020)', note: 'ശാസ്ത്രത്തിലും സമൂഹത്തിലും ഉണ്ടാകുന്ന വ്യവസ്ഥാപിത മാറ്റങ്ങളെക്കുറിച്ചുള്ള പഠനം.' },
+          tags: ['Systems Thinking', 'Fritjof Capra', '2020']
+        },
+        {
+          id: 'b-andhar', yearKey: '2017-2024', genreKey: 'malayalam', leafColor: '#588157',
+          en: { title: 'Andhar Badhirar Mookar', author: 'T. D. Ramakrishnan (Feb 2020)', note: 'Political memory and conscience in modern Malayalam fiction.' },
+          ml: { title: 'അന്ധർ ബധിരർ മൂകർ', author: 'ടി. ഡി. രാമകൃഷ്ണൻ (ഫെബ്രുവരി 2020)', note: 'സമകാലിക രാഷ്ട്രീയ യാഥാർത്ഥ്യങ്ങളെ ചോദ്യം ചെയ്യുന്ന ടി. ഡി. രാമകൃഷ്ണന്റെ നോവൽ.' },
+          tags: ['Malayalam Fiction', 'T. D. Ramakrishnan', '2020']
+        },
+        {
+          id: 'b-azadi', yearKey: '2017-2024', genreKey: 'society', leafColor: '#2d6a4f',
+          en: { title: 'Azadi: Freedom. Fascism. Fiction.', author: 'Arundhati Roy (Dec 2020)', note: 'Malayalam edition—essays on language, dissent, and the political power of storytelling.' },
+          ml: { title: 'ആസാദി: സ്വാതന്ത്ര്യം, ഫാസിസം, സാഹിത്യം', author: 'അരുന്ധതി റോയ് (ഡിസംബർ 2020)', note: 'സ്വാതന്ത്ര്യം, ഫാസിസം, സാഹിത്യം എന്നിവയെക്കുറിച്ചുള്ള അരുന്ധതി റോയിയുടെ ലേഖനങ്ങൾ.' },
+          tags: ['Essays', 'Arundhati Roy', '2020']
+        },
+        {
+          id: 'b-apaharikkappetta', yearKey: '2017-2024', genreKey: 'malayalam', leafColor: '#1b4332',
+          en: { title: 'Apaharikkappetta Daivangal', author: 'Anand (Feb 2021)', note: '“To the point that I literally tell myself ‘I’m still worthy!!’ after finishing a book.”' },
+          ml: { title: 'അപഹരിക്കപ്പെട്ട ദൈവങ്ങൾ', author: 'ആനന്ദ് (ഫെബ്രുവരി 2021)', note: 'അധികാരത്തെയും വിശ്വാസത്തെയും കുറിച്ചുള്ള ആനന്ദിന്റെ ശ്രദ്ധേയമായ കൃതി.' },
+          tags: ['Malayalam Literature', 'Anand', '2021']
+        },
+        {
+          id: 'b-shape', yearKey: '2017-2024', genreKey: 'science', leafColor: '#40916c',
+          en: { title: 'Shape: The Hidden Geometry of Absolutely Everything', author: 'Jordan Ellenberg (Jun 2023)', note: '“From the essence of reality to the essence of imagination.” Geometry, random walks, and hidden structure.' },
+          ml: { title: 'ഷെയ്പ് (Shape)', author: 'ജോർദാൻ എലൻബെർഗ് (ജൂൺ 2023)', note: 'നിത്യജീവിതത്തിലെ മറഞ്ഞിരിക്കുന്ന ജ്യാമിതീയ ഘടനകളെക്കുറിച്ചുള്ള പുസ്തകം.' },
+          tags: ['Geometry', 'Mathematics', '2023']
+        },
+        {
+          id: 'b-pachamanja', yearKey: '2017-2024', genreKey: 'malayalam', leafColor: '#344e41',
+          en: { title: 'Pacha Manja Chuvappu', author: 'T. D. Ramakrishnan (Jun 2024)', note: 'Interwoven lives, journeys, and shifting colors of human connection.' },
+          ml: { title: 'പച്ച മഞ്ഞ ചുവപ്പ്', author: 'ടി. ഡി. രാമകൃഷ്ണൻ (ജൂൺ 2024)', note: 'മനുഷ്യബന്ധങ്ങളുടെയും യാത്രകളുടെയും കഥ പറയുന്ന ടി. ഡി. രാമകൃഷ്ണന്റെ നോവൽ.' },
+          tags: ['Malayalam Fiction', 'T. D. Ramakrishnan', '2024']
         },
 
-        // 2025 SHELF
+        // ==================== AFTER 2024 (37) ====================
         {
-          id: 'b6',
-          shelf: '2025',
-          height: 154,
-          width: 44,
-          color: '#0f766e',
-          lean: '',
-          en: {
-            title: 'Sync: How Order Emerges from Chaos',
-            author: 'Steven Strogatz',
-            note: 'Coupled oscillators, Kuramoto transitions, and collective synchronization in nature.'
-          },
-          ml: {
-            title: 'സിങ്ക് (Sync)',
-            author: 'സ്റ്റീവൻ സ്ട്രോഗാറ്റ്സ്',
-            note: 'പ്രകൃതിയിലെ ക്രമരഹിതമായ വ്യവസ്ഥകളിൽ നിന്ന് താളാത്മകത ഉയർന്നുവരുന്നതിനെക്കുറിച്ചുള്ള പുസ്തകം.'
-          },
-          tags: ['Nonlinear Dynamics', 'Kuramoto Model', 'Synchronization']
+          id: 'b-shadowlines', yearKey: 'post2024', genreKey: 'fiction', leafColor: '#2d6a4f',
+          en: { title: 'The Shadow Lines', author: 'Amitav Ghosh (Apr 2025)', note: '“Arbitrary lines and memory.” Borders, nationalism, and how personal memories refuse to respect political maps.' },
+          ml: { title: 'ദി ഷാഡോ ലൈൻസ്', author: 'അമിതാവ് ഘോഷ് (ഏപ്രിൽ 2025)', note: 'അതിർത്തികളെയും ഓർമ്മകളെയും കുറിച്ചുള്ള അമിതാവ് ഘോഷിന്റെ പ്രശസ്ത നോവൽ.' },
+          tags: ['Indian English Fiction', 'Amitav Ghosh', 'Post-2024']
         },
         {
-          id: 'b7',
-          shelf: '2025',
-          height: 146,
-          width: 42,
-          color: '#6d28d9',
-          lean: 'lean-right',
-          en: {
-            title: 'Randamoozham',
-            author: 'M. T. Vasudevan Nair',
-            note: 'Retelling the Mahabharata through Bhima’s grounded, deeply human perspective.'
-          },
-          ml: {
-            title: 'രണ്ടാമൂഴം',
-            author: 'എം. ടി. വാസുദേവൻ നായർ',
-            note: 'ഭീമന്റെ കാഴ്ചപ്പാടിലൂടെ മഹാഭാരതത്തെ പുനർവായിക്കുന്ന എം.ടി.യുടെ ക്ലാസിക് കൃതി.'
-          },
-          tags: ['Malayalam Literature', 'Classics']
+          id: 'b-outnumbered', yearKey: 'post2024', genreKey: 'science', leafColor: '#52796f',
+          en: { title: 'Outnumbered', author: 'David Sumpter (2025)', note: 'Algorithms, football analytics, and mathematical modeling behind modern data-driven decision-making.' },
+          ml: { title: 'ഔട്ട്നംബേർഡ് (Outnumbered)', author: 'ഡേവിഡ് സംപ്റ്റർ (2025)', note: 'ഗണിതശാസ്ത്രവും ഫുട്ബോൾ അനലിറ്റിക്സും അൽഗോരിതങ്ങളും തമ്മിലുള്ള ബന്ധം.' },
+          tags: ['Applied Math', 'Football Analytics', 'Post-2024']
         },
         {
-          id: 'b8',
-          shelf: '2025',
-          height: 160,
-          width: 45,
-          color: '#334155',
-          lean: '',
-          en: {
-            title: 'The Black Swan',
-            author: 'Nassim Nicholas Taleb',
-            note: 'Fat tails, extreme events, and why Gaussian assumptions fail in financial time series.'
-          },
-          ml: {
-            title: 'ദി ബ്ലാക്ക് സ്വാൻ',
-            author: 'നസീം നിക്കോളാസ് തലേബ്',
-            note: 'സാമ്പത്തിക വിപണികളിലെ അപ്രതീക്ഷിത പ്രതിഭാസങ്ങളും സാധ്യതാ സിദ്ധാന്തവും.'
-          },
-          tags: ['Quantitative Finance', 'Fat Tails', 'Risk']
+          id: 'b-varoufakis', yearKey: 'post2024', genreKey: 'society', leafColor: '#3a5a40',
+          en: { title: 'Talking to My Daughter About the Economy', author: 'Yanis Varoufakis (2025)', note: 'A lucid history of markets, debt, and inequality told without academic jargon.' },
+          ml: { title: 'ടോക്കിംഗ് ടു മൈ ഡോട്ടർ എബൗട്ട് ദി ഇക്കോണമി', author: 'യാനിസ് വരൂഫാകിസ് (2025)', note: 'സമ്പദ്‌വ്യവസ്ഥയുടെയും വിപണികളുടെയും ചരിത്രം ലളിതമായി വിവരിക്കുന്ന കൃതി.' },
+          tags: ['Economics', 'Political Economy', 'Post-2024']
+        },
+        {
+          id: 'b-earlyindians', yearKey: 'post2024', genreKey: 'society', leafColor: '#40916c',
+          en: { title: 'Early Indians: The Story of Our Ancestors and Where We Came From', author: 'Tony Joseph (2025)', note: 'Population genetics, archaeology, and the multi-wave migrations that shaped the Indian subcontinent.' },
+          ml: { title: 'ഏർളി ഇന്ത്യൻസ് (Early Indians)', author: 'ടോണി ജോസഫ് (2025)', note: 'ഇന്ത്യൻ ഉപഭൂഖണ്ഡത്തിലെ കുടിയേറ്റങ്ങളുടെയും പൂർവ്വികരുടെയും ചരിത്രം.' },
+          tags: ['Prehistory', 'Genetics & History', 'Tony Joseph']
+        },
+        {
+          id: 'b-narnia', yearKey: 'post2024', genreKey: 'fiction', leafColor: '#588157',
+          en: { title: 'The Chronicles of Narnia: The Lion, the Witch and the Wardrobe', author: 'C. S. Lewis', note: 'C. S. Lewis’s classic portal fantasy into the wintry world of Narnia.' },
+          ml: { title: 'ദി ക്രോണിക്കിൾസ് ഓഫ് നാർനിയ', author: 'സി. എസ്. ലൂയിസ്', note: 'സി. എസ്. ലൂയിസിന്റെ പ്രശസ്ത ഫാന്റസി നോവൽ.' },
+          tags: ['Fantasy', 'Classics', 'C. S. Lewis']
+        },
+        {
+          id: 'b-neverletmego', yearKey: 'post2024', genreKey: 'fiction', leafColor: '#1b4332',
+          en: { title: 'Never Let Me Go', author: 'Kazuo Ishiguro', note: 'Haunting speculative fiction on memory, mortality, and quiet acceptance.' },
+          ml: { title: 'നെവർ ലെറ്റ് മി ഗോ', author: 'കസുവോ ഇഷിഗുറോ', note: 'ഓർമ്മകളെയും മനുഷ്യബന്ധങ്ങളെയും കുറിച്ചുള്ള കസുവോ ഇഷിഗുറോയുടെ നോവൽ.' },
+          tags: ['Speculative Fiction', 'Kazuo Ishiguro']
+        },
+        {
+          id: 'b-klara', yearKey: 'post2024', genreKey: 'fiction', leafColor: '#344e41',
+          en: { title: 'Klara and the Sun', author: 'Kazuo Ishiguro', note: 'An artificial friend’s observant, tender perspective on human loneliness and devotion.' },
+          ml: { title: 'ക്ലാര ആൻഡ് ദി സൺ', author: 'കസുവോ ഇഷിഗുറോ', note: 'നിർമ്മിത ബുദ്ധിയുടെ കണ്ണിലൂടെ മനുഷ്യസ്നേഹത്തെ നോക്കിക്കാണുന്ന നോവൽ.' },
+          tags: ['AI & Literature', 'Kazuo Ishiguro']
+        },
+        {
+          id: 'b-yanthrachinthana', yearKey: 'post2024', genreKey: 'science', leafColor: '#2d6a4f',
+          en: { title: 'Yanthrachinthana: Yanthram, Shareeram, Aavishkaram', author: 'Malayalam Non-Fiction', note: 'Reflections on machines, embodiment, and technological expression in Malayalam.' },
+          ml: { title: 'യന്ത്രചിന്തന: യന്ത്രം, ശരീരം, ആവിഷ്കാരം', author: 'മലയാള പഠനം', note: 'യന്ത്രം, ശരീരം, ആവിഷ്കാരം എന്നിവയെക്കുറിച്ചുള്ള ചിന്തകൾ.' },
+          tags: ['Technology', 'Philosophy of Tech', 'Malayalam']
+        },
+        {
+          id: 'b-abhayarthikal', yearKey: 'post2024', genreKey: 'malayalam', leafColor: '#40916c',
+          en: { title: 'Abhayarthikal', author: 'Anand', note: 'Anand’s monumental novel exploring displacement, exile, and human dignity.' },
+          ml: { title: 'അഭയാർത്ഥികൾ', author: 'ആനന്ദ്', note: 'പലായനത്തെയും മനുഷ്യന്റെ അസ്തിത്വത്തെയും കുറിച്ചുള്ള ആനന്ദിന്റെ വിഖ്യാത നോവൽ.' },
+          tags: ['Malayalam Literature', 'Anand']
+        },
+        {
+          id: 'b-invisiblecities', yearKey: 'post2024', genreKey: 'fiction', leafColor: '#52796f',
+          en: { title: 'Invisible Cities', author: 'Italo Calvino', note: 'Poetic dialogues between Marco Polo and Kublai Khan—imaginary cities as mirrors of memory, desire, and urban form.' },
+          ml: { title: 'ഇൻവിസിബിൾ സിറ്റീസ്', author: 'ഇറ്റാലോ കാൽവിനോ', note: 'നഗരങ്ങളെയും ഭാവനയെയും കുറിച്ചുള്ള ഇറ്റാലോ കാൽവിനോയുടെ കാവ്യാത്മക കൃതി.' },
+          tags: ['Urban Imagination', 'Italo Calvino']
+        },
+        {
+          id: 'b-prisoners', yearKey: 'post2024', genreKey: 'society', leafColor: '#3a5a40',
+          en: { title: 'Prisoners of Geography', author: 'Tim Marshall', note: 'How rivers, mountain ranges, and coastlines constrain geopolitics and national strategy.' },
+          ml: { title: 'പ്രിസണേഴ്സ് ഓഫ് ജ്യോഗ്രഫി', author: 'ടിം മാർഷൽ', note: 'ഭൂമിശാസ്ത്രം ആഗോള രാഷ്ട്രീയത്തെ എങ്ങനെ സ്വാധീനിക്കുന്നു എന്നതിനെക്കുറിച്ചുള്ള പുസ്തകം.' },
+          tags: ['Geopolitics', 'Geography']
+        },
+        {
+          id: 'b-prathima', yearKey: 'post2024', genreKey: 'fiction', leafColor: '#588157',
+          en: { title: 'Prathima Prathishruti', author: 'Ashapurna Devi', note: 'Malayalam translation of Ashapurna Devi’s Jnanpith-winning classic on women’s inner lives and quiet rebellion.' },
+          ml: { title: 'പ്രതിമ പ്രതിശ്രുതി', author: 'ആശാപൂർണ്ണാദേവി', note: 'ആശാപൂർണ്ണാദേവിയുടെ ജ്ഞാനപീഠ പുരസ്കാരം നേടിയ കൃതിയുടെ മലയാള പരിഭാഷ.' },
+          tags: ['Indian Classics', 'Ashapurna Devi']
+        },
+        {
+          id: 'b-maadanmoksham', yearKey: 'post2024', genreKey: 'fiction', leafColor: '#1b4332',
+          en: { title: 'Maadan Moksham', author: 'Jeyamohan', note: 'Jeyamohan’s compelling narrative steeped in folk myth, spirituality, and human transformation.' },
+          ml: { title: 'മാടൻ മോക്ഷം', author: 'ജയമോഹൻ', note: 'നാടോടി മിത്തുകളുടെയും ആത്മീയതയുടെയും പശ്ചാത്തലത്തിൽ ജയമോഹൻ രചിച്ച കൃതി.' },
+          tags: ['Tamil / Indian Fiction', 'Jeyamohan']
+        },
+        {
+          id: 'b-sisyphus', yearKey: 'post2024', genreKey: 'society', leafColor: '#344e41',
+          en: { title: 'The Myth of Sisyphus', author: 'Albert Camus', note: 'Camus’s foundational essay on the absurd, revolt, and finding meaning without illusions.' },
+          ml: { title: 'ദി മിത്ത് ഓഫ് സിസിഫസ്', author: 'ആൽബർട്ട് കാമു', note: 'അബ്സർഡിസത്തെയും മനുഷ്യജീവിതത്തിന്റെ അർത്ഥത്തെയും കുറിച്ചുള്ള കാമുവിന്റെ ദാർശനിക കൃതി.' },
+          tags: ['Existentialism', 'Albert Camus']
+        },
+        {
+          id: 'b-gerrard', yearKey: 'post2024', genreKey: 'science', leafColor: '#2d6a4f',
+          en: { title: 'My Story', author: 'Steven Gerrard', note: 'Leadership, loyalty, and unforgettable nights at Anfield from Liverpool’s iconic captain.' },
+          ml: { title: 'മൈ സ്റ്റോറി (My Story)', author: 'സ്റ്റീവൻ ജെറാർഡ്', note: 'ലിവർപൂൾ നായകൻ സ്റ്റീവൻ ജെറാർഡിന്റെ ആത്മകഥ.' },
+          tags: ['Football', 'Biography', 'Liverpool FC']
+        },
+        {
+          id: 'b-crime', yearKey: 'post2024', genreKey: 'fiction', leafColor: '#40916c',
+          en: { title: 'Crime and Punishment', author: 'Fyodor Dostoevsky', note: 'Dostoevsky’s psychological masterpiece on guilt, conscience, and moral redemption.' },
+          ml: { title: 'കുറ്റവും ശിക്ഷയും (Crime and Punishment)', author: 'ഫ്യോദർ ദസ്തയേവ്സ്കി', note: 'കുറ്റബോധത്തെയും മനുഷ്യമനസ്സിന്റെ സംഘർഷങ്ങളെയും കുറിച്ചുള്ള ദസ്തയേവ്സ്കിയുടെ ക്ലാസിക് നോവൽ.' },
+          tags: ['Russian Classics', 'Dostoevsky']
+        },
+        {
+          id: 'b-thinking', yearKey: 'post2024', genreKey: 'science', leafColor: '#52796f',
+          en: { title: 'Thinking, Fast and Slow', author: 'Daniel Kahneman', note: 'System 1 vs. System 2 cognition, heuristics, and cognitive biases under uncertainty.' },
+          ml: { title: 'തിങ്കിംഗ്, ഫാസ്റ്റ് ആൻഡ് സ്ലോ', author: 'ഡാനിയൽ കാനെമാൻ', note: 'മനുഷ്യന്റെ ചിന്താരീതികളെയും തീരുമാനങ്ങളെയും കുറിച്ചുള്ള മനഃശാസ്ത്ര പഠനം.' },
+          tags: ['Behavioral Science', 'Decision Theory', 'Kahneman']
+        },
+        {
+          id: 'b-implosion', yearKey: 'post2024', genreKey: 'society', leafColor: '#3a5a40',
+          en: { title: 'Implosion: India’s Tryst with Reality', author: 'John Elliott', note: 'Journalistic analysis of India’s political economy, governance, and institutional challenges.' },
+          ml: { title: 'ഇംപ്ലോഷൻ (Implosion)', author: 'ജോൺ എലിയറ്റ്', note: 'ഇന്ത്യയുടെ സമകാലിക രാഷ്ട്രീയ-സാമ്പത്തിക യാഥാർത്ഥ്യങ്ങളെക്കുറിച്ചുള്ള വിശകലനം.' },
+          tags: ['Indian Politics', 'Journalism']
+        },
+        {
+          id: 'b-deshathinte', yearKey: 'post2024', genreKey: 'malayalam', leafColor: '#588157',
+          en: { title: 'Deshathinte Rathihasyam', author: 'Susmesh Chandroth', note: 'Susmesh Chandroth’s evocative Malayalam storytelling blending memory, place, and desire.' },
+          ml: { title: 'ദേശത്തിന്റെ രതിഹാസം', author: 'സുസ്മേഷ് ചന്ത്രോത്ത്', note: 'സുസ്മേഷ് ചന്ത്രോത്തിന്റെ ശ്രദ്ധേയമായ മലയാള കൃതി.' },
+          tags: ['Malayalam Fiction', 'Susmesh Chandroth']
+        },
+        {
+          id: 'b-samudrashila', yearKey: 'post2024', genreKey: 'malayalam', leafColor: '#1b4332',
+          en: { title: 'Samudrashila', author: 'Subhash Chandran', note: 'Subhash Chandran’s sweeping novel weaving myth, motherhood, and human destiny.' },
+          ml: { title: 'സമുദ്രശില', author: 'സുഭാഷ് ചന്ദ്രൻ', note: 'മിത്തുകളും മനുഷ്യജീവിതവും ഇഴചേരുന്ന സുഭാഷ് ചന്ദ്രന്റെ നോവൽ.' },
+          tags: ['Malayalam Literature', 'Subhash Chandran']
+        },
+        {
+          id: 'b-kadalinte', yearKey: 'post2024', genreKey: 'malayalam', leafColor: '#344e41',
+          en: { title: 'Kadalinte Manam', author: 'P. F. Mathews', note: 'Coastal lives, memory, and lyrical realism by P. F. Mathews.' },
+          ml: { title: 'കടലിന്റെ മണം', author: 'പി. എഫ്. മാത്യൂസ്', note: 'തീരദേശ ജീവിതത്തിന്റെയും ഓർമ്മകളുടെയും കഥ പറയുന്ന പി. എഫ്. മാത്യൂസിന്റെ കൃതി.' },
+          tags: ['Malayalam Fiction', 'P. F. Mathews']
+        },
+        {
+          id: 'b-southoftheborder', yearKey: 'post2024', genreKey: 'fiction', leafColor: '#2d6a4f',
+          en: { title: 'South of the Border, West of the Sun', author: 'Haruki Murakami', note: 'An intimate Murakami novel about childhood memory, longing, and parallel lives.' },
+          ml: { title: 'സൗത്ത് ഓഫ് ദി ബോർഡർ, വെസ്റ്റ് ഓഫ് ദി സൺ', author: 'ഹരുകി മുറകാമി', note: 'ബാല്യകാല ഓർമ്മകളെയും പ്രണയത്തെയും കുറിച്ചുള്ള മുറകാമിയുടെ നോവൽ.' },
+          tags: ['Japanese Fiction', 'Murakami']
+        },
+        {
+          id: 'b-rakthavum', yearKey: 'post2024', genreKey: 'malayalam', leafColor: '#40916c',
+          en: { title: 'Rakthavum Sakshikalum', author: 'Anand', note: 'Anand’s incisive exploration of history, martyrdom, and ideological violence.' },
+          ml: { title: 'രക്തവും സാക്ഷികളും', author: 'ആനന്ദ്', note: 'ചരിത്രത്തെയും രക്തസാക്ഷിത്വത്തെയും കുറിച്ചുള്ള ആനന്ദിന്റെ കൃതി.' },
+          tags: ['Malayalam Literature', 'Anand']
+        },
+        {
+          id: 'b-mathiyas', yearKey: 'post2024', genreKey: 'malayalam', leafColor: '#52796f',
+          en: { title: 'Mathiyas', author: 'M. R. Vishnuprasad', note: 'DC Books Golden Jubilee Novel Award special prize-winning Malayalam novel.' },
+          ml: { title: 'മത്തിയാസ്', author: 'എം. ആർ. വിഷ്ണുപ്രസാദ്', note: 'ഡി സി ബുക്സ് സുവർണ്ണജൂബിലി നോവൽ മത്സരത്തിൽ പ്രത്യേക പുരസ്കാരം നേടിയ കൃതി.' },
+          tags: ['Malayalam Fiction', 'M. R. Vishnuprasad']
+        },
+        {
+          id: 'b-marquezstudy', yearKey: 'post2024', genreKey: 'fiction', leafColor: '#3a5a40',
+          en: { title: 'Gabriel Garcia Marquez: Pranayathinteyum Aakramathinteyum Puravrutham', author: 'Malayalam Literary Study', note: 'Exploring love, solitude, and magical realism in Gabriel García Márquez’s literary universe.' },
+          ml: { title: 'ഗബ്രിയേൽ ഗാർസിയ മാർക്വേസ്: പ്രണയത്തിന്റെയും ആക്രമത്തിന്റെയും പുരാവൃത്തം', author: 'മാർക്വേസ് പഠനം', note: 'ഗബ്രിയേൽ ഗാർസിയ മാർക്വേസിന്റെ കൃതികളെക്കുറിച്ചുള്ള പഠനം.' },
+          tags: ['Literary Criticism', 'Magical Realism', 'Márquez']
+        },
+        {
+          id: 'b-littleprince', yearKey: 'post2024', genreKey: 'fiction', leafColor: '#588157',
+          en: { title: 'The Little Prince', author: 'Antoine de Saint-Exupéry', note: '“What is essential is invisible to the eye.” A timeless fable on friendship and wonder.' },
+          ml: { title: 'ദി ലിറ്റിൽ പ്രിൻസ് (കൊച്ചുരാജകുമാരൻ)', author: 'അന്റോയിൻ ഡി സെന്റ്-എക്സ്പെറി', note: 'സൗഹൃദത്തെയും സ്നേഹത്തെയും കുറിച്ചുള്ള വിശ്വപ്രസിദ്ധമായ കൃതി.' },
+          tags: ['Classics', 'Fable']
+        },
+        {
+          id: 'b-brida', yearKey: 'post2024', genreKey: 'fiction', leafColor: '#1b4332',
+          en: { title: 'Brida', author: 'Paulo Coelho', note: 'A young Irish woman’s spiritual quest for wisdom, tradition, and self-discovery.' },
+          ml: { title: 'ബ്രിഡ (Brida)', author: 'പൗലോ കൊയ്‌ലോ', note: 'ആത്മീയ അന്വേഷണങ്ങളുടെ കഥ പറയുന്ന പൗലോ കൊയ്‌ലോയുടെ നോവൽ.' },
+          tags: ['Fiction', 'Paulo Coelho']
+        },
+        {
+          id: 'b-gibrancomplete', yearKey: 'post2024', genreKey: 'fiction', leafColor: '#344e41',
+          en: { title: 'Complete Works of Kahlil Gibran', author: 'Kahlil Gibran', note: 'Collected parables, aphorisms, and poetic prose including The Prophet.' },
+          ml: { title: 'ഖലീൽ ജിബ്രാന്റെ സമ്പൂർണ്ണ കൃതികൾ', author: 'ഖലീൽ ജിബ്രാൻ', note: 'ദി പ്രൊഫറ്റ് ഉൾപ്പെടെയുള്ള ഖലീൽ ജിബ്രാന്റെ കൃതികളുടെ സമാഹാരം.' },
+          tags: ['Poetry & Parables', 'Kahlil Gibran']
+        },
+        {
+          id: 'b-symposium', yearKey: 'post2024', genreKey: 'society', leafColor: '#2d6a4f',
+          en: { title: 'The Symposium', author: 'Plato', note: 'Plato’s foundational philosophical dialogue on the nature of Eros, beauty, and truth.' },
+          ml: { title: 'ദി സിമ്പോസിയം', author: 'പ്ലേറ്റോ', note: 'പ്രണയത്തെയും സൗന്ദര്യത്തെയും കുറിച്ചുള്ള പ്ലേറ്റോയുടെ ദാർശനിക സംവാദം.' },
+          tags: ['Classical Philosophy', 'Plato']
+        },
+        {
+          id: 'b-bhagatsingh', yearKey: 'post2024', genreKey: 'society', leafColor: '#40916c',
+          en: { title: 'Why I Am an Atheist', author: 'Bhagat Singh', note: 'Bhagat Singh’s lucid prison essay defending reason, scientific temper, and intellectual courage.' },
+          ml: { title: 'ഞാൻ എന്തുകൊണ്ട് ഒരു നിരീശ്വരവാദിയായി', author: 'ഭഗത് സിംഗ്', note: 'യുക്തിചിന്തയെയും ശാസ്ത്രബോധത്തെയും കുറിച്ചുള്ള ഭഗത് സിംഗിന്റെ പ്രശസ്ത ലേഖനം.' },
+          tags: ['Indian History', 'Rationalism', 'Bhagat Singh']
+        },
+        {
+          id: 'b-madnation', yearKey: 'post2024', genreKey: 'fiction', leafColor: '#52796f',
+          en: { title: 'Autobiography of a Mad Nation', author: 'Sriram Karri', note: 'Satirical political fiction reflecting on contemporary Indian society.' },
+          ml: { title: 'ഓട്ടോബയോഗ്രഫി ഓഫ് എ മാഡ് നേഷൻ', author: 'ശ്രീറാം കാരി', note: 'സമകാലിക ഇന്ത്യൻ സാമൂഹിക-രാഷ്ട്രീയ സാഹചര്യങ്ങളെ ആക്ഷേപഹാസ്യത്തിലൂടെ അവതരിപ്പിക്കുന്ന നോവൽ.' },
+          tags: ['Indian Fiction', 'Political Satire']
+        },
+        {
+          id: 'b-aano', yearKey: 'post2024', genreKey: 'malayalam', leafColor: '#3a5a40',
+          en: { title: 'Aano', author: 'G. R. Indugopan', note: 'G. R. Indugopan’s gripping Malayalam novel rich in local texture and suspense.' },
+          ml: { title: 'ആനോ', author: 'ജി. ആർ. ഇന്ദുഗോപൻ', note: 'ജി. ആർ. ഇന്ദുഗോപന്റെ ശ്രദ്ധേയമായ മലയാള നോവൽ.' },
+          tags: ['Malayalam Fiction', 'G. R. Indugopan']
+        },
+        {
+          id: 'b-gora', yearKey: 'post2024', genreKey: 'fiction', leafColor: '#588157',
+          en: { title: 'Gora', author: 'Rabindranath Tagore', note: 'Tagore’s epic novel questioning orthodoxy, nationalism, and universal humanism in colonial Bengal.' },
+          ml: { title: 'ഗോര (Gora)', author: 'രവീന്ദ്രനാഥ ടാഗോർ', note: 'ദേശീയതയെയും മാനവികതയെയും കുറിച്ചുള്ള രവീന്ദ്രനാഥ ടാഗോറിന്റെ വിഖ്യാത നോവൽ.' },
+          tags: ['Indian Classics', 'Rabindranath Tagore']
+        },
+        {
+          id: 'b-kiterunner', yearKey: 'post2024', genreKey: 'fiction', leafColor: '#1b4332',
+          en: { title: 'The Kite Runner', author: 'Khaled Hosseini', note: 'Friendship, betrayal, and redemption across decades of upheaval in Afghanistan.' },
+          ml: { title: 'ദി കൈറ്റ് റണ്ണർ', author: 'ഖാലിദ് ഹൊസൈനി', note: 'അഫ്ഗാനിസ്ഥാന്റെ പശ്ചാത്തലത്തിൽ സൗഹൃദത്തിന്റെയും പ്രായശ്ചിത്തത്തിന്റെയും കഥ പറയുന്ന നോവൽ.' },
+          tags: ['World Fiction', 'Khaled Hosseini']
+        },
+        {
+          id: 'b-maranacertificate', yearKey: 'post2024', genreKey: 'malayalam', leafColor: '#344e41',
+          en: { title: 'Marana Certificate', author: 'Anand', note: 'Anand’s biting, existential novel on bureaucracy, life, and state power.' },
+          ml: { title: 'മരണ സർട്ടിഫിക്കറ്റ്', author: 'ആനന്ദ്', note: 'അധികാരവ്യവസ്ഥയെയും മനുഷ്യജീവിതത്തെയും കുറിച്ചുള്ള ആനന്ദിന്റെ നോവൽ.' },
+          tags: ['Malayalam Literature', 'Anand']
+        },
+        {
+          id: 'b-intoindia', yearKey: 'post2024', genreKey: 'society', leafColor: '#2d6a4f',
+          en: { title: 'Into India', author: 'John Keay', note: 'Historical and cultural exploration of India’s diverse regions and past.' },
+          ml: { title: 'ഇൻടു ഇന്ത്യ (Into India)', author: 'ജോൺ കീ', note: 'ഇന്ത്യയുടെ ചരിത്രത്തെയും സംസ്കാരത്തെയും കുറിച്ചുള്ള ജോൺ കീയുടെ പഠനം.' },
+          tags: ['History', 'Travel & Culture']
+        },
+        {
+          id: 'b-wildsheep', yearKey: 'post2024', genreKey: 'fiction', leafColor: '#40916c',
+          en: { title: 'A Wild Sheep Chase', author: 'Haruki Murakami', note: 'Surrealist noir mystery across Hokkaido—the third book in Murakami’s Trilogy of the Rat.' },
+          ml: { title: 'എ വൈൽഡ് ഷീപ്പ് ചേസ്', author: 'ഹരുകി മുറകാമി', note: 'ഹരുകി മുറകാമിയുടെ സർറിയലിസ്റ്റ് നോവൽ.' },
+          tags: ['Japanese Fiction', 'Surrealism', 'Murakami']
+        },
+        {
+          id: 'b-anarchist', yearKey: 'post2024', genreKey: 'society', leafColor: '#52796f',
+          en: { title: 'The Anarchist Cookbook', author: 'Aakar Patel', note: 'A manual on peaceful protest, constitutional rights, and democratic dissent.' },
+          ml: { title: 'ദി അനാർക്കിസ്റ്റ് കുക്ക്ബുക്ക്', author: 'ആകാർ പട്ടേൽ', note: 'ജനാധിപത്യപരമായ പ്രതിഷേധങ്ങളെക്കുറിച്ചുള്ള ആകാർ പട്ടേലിന്റെ പുസ്തകം.' },
+          tags: ['Politics & Society', 'Dissent']
         }
       ];
 
-      let selectedBookId = BOOKS_DATA[0].id;
+      const nodes = [
+        ...YEARS.map(y => ({ ...y, kind: 'year' })),
+        ...GENRES.map(g => ({ ...g, kind: 'genre' })),
+        ...BOOKS.map((b, i) => ({
+          ...b,
+          kind: 'book',
+          x: 160 + ((i * 83) % 580),
+          y: 210 + ((i * 53) % 240)
+        }))
+      ];
 
-      function renderShelves() {
-        const root = document.getElementById('bookcase-root');
-        root.innerHTML = '';
+      const links = [];
+      BOOKS.forEach(b => {
+        links.push({ source: b.id, target: `y-${b.yearKey}`, kind: 'trunk-branch', bookId: b.id, yearKey: b.yearKey, genreKey: b.genreKey });
+        links.push({ source: b.id, target: `g-${b.genreKey}`, kind: 'canopy-twig', bookId: b.id, yearKey: b.yearKey, genreKey: b.genreKey });
+      });
 
-        // Group books into 'now' followed by descending years
-        const years = [...new Set(BOOKS_DATA.filter(b => b.shelf !== 'now').map(b => b.shelf))].sort((a, b) => b.localeCompare(a));
-        const shelfKeys = ['now', ...years];
+      const svg = d3.select('#tree-network-svg');
+      const W = 900, H = 680;
 
-        shelfKeys.forEach((key, idx) => {
-          const books = BOOKS_DATA.filter(b => b.shelf === key);
-          const unit = document.createElement('section');
-          unit.className = 'shelf-unit ' + (key === 'now' ? 'shelf-now' : (idx % 2 === 1 ? 'shelf-year-odd' : 'shelf-year-even'));
+      const defs = svg.append('defs');
+      const glow = defs.append('filter').attr('id', 'warm-glow').attr('x', '-40%').attr('y', '-40%').attr('width', '180%').attr('height', '180%');
+      glow.append('feGaussianBlur').attr('stdDeviation', '4.5').attr('result', 'blur');
+      const merge = glow.append('feMerge');
+      merge.append('feMergeNode').attr('in', 'blur');
+      merge.append('feMergeNode').attr('in', 'SourceGraphic');
 
-          const labelRow = document.createElement('div');
-          labelRow.className = 'shelf-label-row';
+      const backdrop = svg.append('g').style('pointer-events', 'none');
+      backdrop.append('ellipse')
+        .attr('cx', 450).attr('cy', 640).attr('rx', 290).attr('ry', 24)
+        .attr('fill', 'rgba(140, 83, 39, 0.14)');
 
-          const tag = document.createElement('div');
-          tag.className = 'shelf-tag';
-          if (key === 'now') {
-            tag.innerHTML = `<span class="pulse-dot"></span> ${currentLang === 'en' ? 'Currently Reading' : 'ഇപ്പോൾ വായിക്കുന്നത്'}`;
-          } else {
-            tag.textContent = currentLang === 'en' ? `Read in ${key}` : `${key}-ൽ വായിച്ചവ`;
-          }
+      backdrop.append('path')
+        .attr('d', 'M 405 640 Q 432 545 430 450 Q 390 345 260 245 M 495 640 Q 468 545 470 450 Q 510 345 640 245 M 450 640 L 450 385')
+        .attr('fill', 'none')
+        .attr('stroke', 'rgba(140, 83, 39, 0.16)')
+        .attr('stroke-width', 16)
+        .attr('stroke-linecap', 'round');
 
-          const countBadge = document.createElement('span');
-          countBadge.style.fontSize = '0.78rem';
-          countBadge.style.color = 'var(--muted)';
-          countBadge.textContent = `${books.length} ${books.length === 1 ? 'book' : 'books'}`;
+      const linkLayer = svg.append('g');
+      const nodeLayer = svg.append('g');
 
-          labelRow.appendChild(tag);
-          labelRow.appendChild(countBadge);
-          unit.appendChild(labelRow);
+      const linkEls = linkLayer.selectAll('path')
+        .data(links)
+        .join('path')
+        .attr('class', 'branch-link')
+        .attr('fill', 'none')
+        .attr('stroke', d => d.kind === 'trunk-branch' ? '#8c5327' : '#588157')
+        .attr('stroke-width', d => d.kind === 'trunk-branch' ? 2.0 : 1.4)
+        .attr('stroke-opacity', 0.34);
 
-          const spinesRow = document.createElement('div');
-          spinesRow.className = 'spines-row';
+      const simulation = d3.forceSimulation(nodes)
+        .force('link', d3.forceLink(links).id(d => d.id).distance(115).strength(0.28))
+        .force('charge', d3.forceManyBody().strength(d => d.kind === 'book' ? -155 : -360))
+        .force('x', d3.forceX(d => d.x).strength(d => d.kind === 'book' ? 0.08 : 0.72))
+        .force('y', d3.forceY(d => {
+          if (d.kind === 'year') return d.y;
+          if (d.kind === 'genre') return d.y;
+          return 335;
+        }).strength(d => d.kind === 'book' ? 0.12 : 0.80))
+        .force('collide', d3.forceCollide(d => d.kind === 'book' ? 28 : 50));
 
-          books.forEach(book => {
-            const spine = document.createElement('div');
-            spine.className = `book-spine ${book.lean} ${book.id === selectedBookId ? 'selected' : ''}`;
-            spine.style.height = `${book.height}px`;
-            spine.style.width = `${book.width}px`;
-            spine.style.backgroundColor = book.color;
-            if (currentLang === 'ml') spine.setAttribute('lang', 'ml');
+      const nodeGroups = nodeLayer.selectAll('g.node-group')
+        .data(nodes)
+        .join('g')
+        .attr('class', 'node-group')
+        .call(d3.drag()
+          .on('start', (event, d) => {
+            if (!event.active) simulation.alphaTarget(0.25).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+          })
+          .on('drag', (event, d) => {
+            d.fx = Math.max(60, Math.min(W - 60, event.x));
+            d.fy = Math.max(45, Math.min(H - 45, event.y));
+          })
+          .on('end', (event, d) => {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+          })
+        );
 
-            const titleSpan = document.createElement('span');
-            titleSpan.className = 'spine-title';
-            titleSpan.textContent = book[currentLang].title;
+      nodeGroups.each(function (d) {
+        const g = d3.select(this);
+        if (d.kind === 'year') {
+          g.append('circle')
+            .attr('class', 'node-shape')
+            .attr('r', 26)
+            .attr('fill', '#8c5327')
+            .attr('stroke', '#f5ebe0')
+            .attr('stroke-width', 2.5);
+        } else if (d.kind === 'genre') {
+          g.append('rect')
+            .attr('class', 'node-shape')
+            .attr('x', -18)
+            .attr('y', -18)
+            .attr('width', 36)
+            .attr('height', 36)
+            .attr('rx', 9)
+            .attr('transform', 'rotate(45)')
+            .attr('fill', '#d97706')
+            .attr('stroke', '#fffdf9')
+            .attr('stroke-width', 2.2);
+        } else {
+          g.append('path')
+            .attr('class', 'node-shape')
+            .attr('d', 'M 0,-15 C 11,-7 11,7 0,15 C -11,7 -11,-7 0,-15 Z')
+            .attr('transform', 'rotate(-24)')
+            .attr('fill', d.leafColor)
+            .attr('stroke', '#f5ebe0')
+            .attr('stroke-width', 1.5);
+        }
 
-            const dot = document.createElement('span');
-            dot.className = 'spine-dot';
+        g.append('text')
+          .attr('class', 'node-label')
+          .attr('text-anchor', 'middle')
+          .attr('dy', d.kind === 'year' ? 39 : (d.kind === 'genre' ? -27 : 24))
+          .attr('font-size', d.kind === 'book' ? '10px' : '12px')
+          .attr('font-weight', '700')
+          .attr('fill', 'var(--heading)');
+      });
 
-            spine.appendChild(titleSpan);
-            spine.appendChild(dot);
+      let activeSelection = null;
 
-            spine.addEventListener('click', () => {
-              selectedBookId = book.id;
-              renderShelves();
-              updateInspector(book);
-            });
-
-            spinesRow.appendChild(spine);
-          });
-
-          const plank = document.createElement('div');
-          plank.className = 'shelf-plank';
-
-          unit.appendChild(spinesRow);
-          unit.appendChild(plank);
-          root.appendChild(unit);
-        });
+      function shortTitle(str) {
+        return str.length > 20 ? str.slice(0, 18) + '…' : str;
       }
 
+      function updateLabels() {
+        nodeGroups.select('text.node-label')
+          .attr('lang', currentLang === 'ml' ? 'ml' : null)
+          .text(d => {
+            if (d.kind === 'book') return shortTitle(d[currentLang].title);
+            return d[currentLang];
+          });
+      }
+
+      function applyHighlightState() {
+        const filterLabel = document.getElementById('active-filter-label');
+
+        if (!activeSelection) {
+          nodeGroups.style('opacity', 1);
+          nodeGroups.select('.node-shape').attr('filter', null);
+          linkEls
+            .attr('stroke', d => d.kind === 'trunk-branch' ? '#8c5327' : '#588157')
+            .attr('stroke-opacity', 0.34)
+            .attr('stroke-width', d => d.kind === 'trunk-branch' ? 2.0 : 1.4);
+          filterLabel.textContent = currentLang === 'en' ? `Showing: Full Canopy (${BOOKS.length} books)` : `എല്ലാ പുസ്തകങ്ങളും (${BOOKS.length})`;
+          return;
+        }
+
+        const litBooks = new Set();
+        const litYears = new Set();
+        const litGenres = new Set();
+
+        if (activeSelection.type === 'year') {
+          litYears.add(activeSelection.key);
+          BOOKS.filter(b => b.yearKey === activeSelection.key).forEach(b => {
+            litBooks.add(b.id);
+            litGenres.add(b.genreKey);
+          });
+          const yObj = YEARS.find(y => y.key === activeSelection.key);
+          filterLabel.textContent = `${yObj[currentLang]} (${litBooks.size} books, ${litGenres.size} genres)`;
+        } else if (activeSelection.type === 'genre') {
+          litGenres.add(activeSelection.key);
+          BOOKS.filter(b => b.genreKey === activeSelection.key).forEach(b => {
+            litBooks.add(b.id);
+            litYears.add(b.yearKey);
+          });
+          const gObj = GENRES.find(g => g.key === activeSelection.key);
+          filterLabel.textContent = `${gObj[currentLang]} (${litBooks.size} books across ${litYears.size} eras)`;
+        } else if (activeSelection.type === 'book') {
+          const bObj = BOOKS.find(b => b.id === activeSelection.id);
+          if (bObj) {
+            litBooks.add(bObj.id);
+            litYears.add(bObj.yearKey);
+            litGenres.add(bObj.genreKey);
+            filterLabel.textContent = bObj[currentLang].title;
+          }
+        }
+
+        nodeGroups.style('opacity', d => {
+          if (d.kind === 'year') return litYears.has(d.key) ? 1 : 0.18;
+          if (d.kind === 'genre') return litGenres.has(d.key) ? 1 : 0.18;
+          return litBooks.has(d.id) ? 1 : 0.14;
+        });
+
+        nodeGroups.select('.node-shape').attr('filter', d => {
+          if (d.kind === 'year' && litYears.has(d.key)) return 'url(#warm-glow)';
+          if (d.kind === 'genre' && litGenres.has(d.key)) return 'url(#warm-glow)';
+          if (d.kind === 'book' && litBooks.has(d.id)) return 'url(#warm-glow)';
+          return null;
+        });
+
+        linkEls
+          .attr('stroke', d => litBooks.has(d.bookId) ? '#f59e0b' : '#8c5327')
+          .attr('stroke-opacity', d => litBooks.has(d.bookId) ? 0.92 : 0.06)
+          .attr('stroke-width', d => litBooks.has(d.bookId) ? 3.0 : 1.0);
+      }
+
+      let inspectedBook = BOOKS[0];
+
       function updateInspector(book) {
+        inspectedBook = book;
         const content = book[currentLang];
+        const yObj = YEARS.find(y => y.key === book.yearKey);
+        const gObj = GENRES.find(g => g.key === book.genreKey);
+
         const titleEl = document.getElementById('ins-title');
         const authorEl = document.getElementById('ins-author');
-        const statusEl = document.getElementById('ins-status');
         const noteEl = document.getElementById('ins-note');
-        const tagsEl = document.getElementById('ins-tags');
 
         titleEl.textContent = content.title;
         authorEl.textContent = content.author;
@@ -615,10 +889,10 @@
           noteEl.removeAttribute('lang');
         }
 
-        statusEl.textContent = book.shelf === 'now'
-          ? (currentLang === 'en' ? 'Currently Reading' : 'ഇപ്പോൾ വായിക്കുന്നു')
-          : `${book.shelf}`;
+        document.getElementById('ins-year').textContent = yObj ? yObj[currentLang] : book.yearKey;
+        document.getElementById('ins-genre').textContent = gObj ? gObj[currentLang] : book.genreKey;
 
+        const tagsEl = document.getElementById('ins-tags');
         tagsEl.innerHTML = '';
         book.tags.forEach(t => {
           const span = document.createElement('span');
@@ -628,7 +902,54 @@
         });
       }
 
-      // Language Switchers
+      nodeGroups.on('click', (event, d) => {
+        event.stopPropagation();
+        if (d.kind === 'year') {
+          activeSelection = (activeSelection?.type === 'year' && activeSelection.key === d.key)
+            ? null
+            : { type: 'year', key: d.key };
+          const firstBook = BOOKS.find(b => b.yearKey === d.key);
+          if (firstBook) updateInspector(firstBook);
+        } else if (d.kind === 'genre') {
+          activeSelection = (activeSelection?.type === 'genre' && activeSelection.key === d.key)
+            ? null
+            : { type: 'genre', key: d.key };
+          const firstBook = BOOKS.find(b => b.genreKey === d.key);
+          if (firstBook) updateInspector(firstBook);
+        } else if (d.kind === 'book') {
+          activeSelection = { type: 'book', id: d.id };
+          updateInspector(d);
+        }
+        applyHighlightState();
+      });
+
+      svg.on('click', () => {
+        activeSelection = null;
+        applyHighlightState();
+      });
+
+      document.getElementById('btn-reset-tree').addEventListener('click', () => {
+        activeSelection = null;
+        applyHighlightState();
+      });
+
+      simulation.on('tick', () => {
+        nodes.forEach(d => {
+          d.x = Math.max(65, Math.min(W - 65, d.x));
+          d.y = Math.max(45, Math.min(H - 45, d.y));
+        });
+
+        linkEls.attr('d', d => {
+          const sx = d.source.x, sy = d.source.y;
+          const tx = d.target.x, ty = d.target.y;
+          const mx = (sx + tx) / 2 + (ty - sy) * 0.12;
+          const my = (sy + ty) / 2 - (tx - sx) * 0.08;
+          return `M ${sx.toFixed(1)},${sy.toFixed(1)} Q ${mx.toFixed(1)},${my.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`;
+        });
+
+        nodeGroups.attr('transform', d => `translate(${d.x.toFixed(1)}, ${d.y.toFixed(1)})`);
+      });
+
       const btnEn = document.getElementById('lang-en');
       const btnMl = document.getElementById('lang-ml');
       const heading = document.getElementById('page-heading');
@@ -640,11 +961,11 @@
         btnMl.classList.remove('active');
         heading.removeAttribute('lang');
         subheading.removeAttribute('lang');
-        heading.textContent = 'Reading Shelf';
-        subheading.textContent = 'Click any spine on the shelf to inspect notes, marginalia, and shared ideas.';
-        renderShelves();
-        const activeBook = BOOKS_DATA.find(b => b.id === selectedBookId);
-        if (activeBook) updateInspector(activeBook);
+        heading.textContent = 'Tripartite Reading Tree';
+        subheading.innerHTML = 'Click any <strong>Era</strong> (trunk) or <strong>Genre</strong> (bough) to illuminate connected book leaves, or click a <strong>Book</strong> leaf to inspect notes.';
+        updateLabels();
+        applyHighlightState();
+        updateInspector(inspectedBook);
       });
 
       btnMl.addEventListener('click', () => {
@@ -653,15 +974,16 @@
         btnEn.classList.remove('active');
         heading.setAttribute('lang', 'ml');
         subheading.setAttribute('lang', 'ml');
-        heading.textContent = 'വായനാമുറി';
-        subheading.textContent = 'കുറിപ്പുകളും ആശയങ്ങളും വായിക്കാൻ ഏതെങ്കിലും പുസ്തകത്തിൽ ക്ലിക്ക് ചെയ്യുക.';
-        renderShelves();
-        const activeBook = BOOKS_DATA.find(b => b.id === selectedBookId);
-        if (activeBook) updateInspector(activeBook);
+        heading.textContent = 'വായനാ വൃക്ഷം (Tripartite Reading Tree)';
+        subheading.textContent = 'ബന്ധപ്പെട്ട പുസ്തകങ്ങൾ കാണാൻ ഏതെങ്കിലും കാലഘട്ടത്തിലോ വിഭാഗത്തിലോ ക്ലിക്ക് ചെയ്യുക.';
+        updateLabels();
+        applyHighlightState();
+        updateInspector(inspectedBook);
       });
 
-      renderShelves();
-      updateInspector(BOOKS_DATA[0]);
+      updateLabels();
+      applyHighlightState();
+      updateInspector(BOOKS[0]);
     })();
   </script>
 </body>
